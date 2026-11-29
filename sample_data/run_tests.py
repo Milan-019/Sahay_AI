@@ -130,6 +130,39 @@ def test_api(base_url: str = DEFAULT_BASE_URL):
         routed = full_res.get("routed_partner", {})
         print(f"       -> Allocated Branch: {routed.get('branch_name')} ({routed.get('distance_km')} km away)")
 
+    # 8. Sovereign Dossier Creation & Banker Verification
+    dossier_payload = {
+        "applicant_name": "प्रिया शर्मा (Priya Sharma)",
+        "aadhaar_last4": "8921",
+        "district_code": "CG409",
+        "block_name": "Patan",
+        "trade_category": "tailor",
+        "loan_amount": 180000.0,
+        "margin_amount": 20000.0,
+        "scheme_code": "PMMY_KISHORE",
+        "scheme_name": "Pradhan Mantri Mudra Yojana — Kishore",
+        "effective_interest_rate": 8.5,
+        "monthly_emi": 3680.0,
+        "daily_burden_inr": 123.0,
+        "daily_units_description": "2 सिले हुए कुर्ते / दिन",
+        "aadhaar_verified": True,
+        "pan_verified": True,
+        "passbook_verified": False,
+        "caste_verified": True,
+        "income_verified": None,
+        "competitor_count": 2,
+        "census_score": 8.4,
+    }
+    dossier_res = run_case("8. Sovereign Dossier Creation & Checksum ARN", "POST", "/api/v1/dossiers/create", dossier_payload)
+    if dossier_res:
+        arn = dossier_res.get("arn")
+        print(f"       -> Generated ARN: {arn} (Doc Flags: {dossier_res.get('doc_flags')})")
+        print(f"       -> Checksum Valid: {dossier_res.get('is_valid')}")
+        # Test Banker Verification lookup
+        banker_lookup = run_case("9. Banker Verification Lookup via ARN", "GET", f"/api/v1/dossiers/{arn}")
+        if banker_lookup:
+            print(f"       -> Verified for Officer: {banker_lookup.get('applicant_name')} | Status: {banker_lookup.get('status')}")
+
     print("=" * 60)
     print(f"Test Summary: {success_count}/{total_count} Passed.")
     return success_count == total_count

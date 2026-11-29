@@ -16,13 +16,17 @@ from fastapi import FastAPI, Response
 from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-# Ensure the backend directory is in sys.path
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Ensure both backend and project root directory are in sys.path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(BASE_DIR)
+for p in (BASE_DIR, PROJECT_ROOT):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 # Load environment variables from .env
 load_dotenv()
 
-from routers import schemes, advisory, voice
+from routers import schemes, advisory, voice, dossiers
 
 app = FastAPI(
     title="Sahay-AI API",
@@ -42,6 +46,7 @@ app.add_middleware(
 app.include_router(schemes.router)
 app.include_router(advisory.router)
 app.include_router(voice.router)
+app.include_router(dossiers.router)
 
 
 @app.get("/")

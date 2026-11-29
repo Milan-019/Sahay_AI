@@ -86,28 +86,40 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
         "id": 1, "branch_name": "SBI Patan Branch", "institution_name": "State Bank of India",
         "institution_type": "PSB", "ifsc_code": "SBIN0010836",
         "district": "Durg", "block": "Patan", "lat": 21.0366, "lon": 81.5369,
-        "serves_scheme_codes": ["MICRO_FINANCE", "TERM_LOAN", "PMMY_MAHILA_UDYAMI", "STAND_UP_INDIA_WOMEN"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "TERM_LOAN", "PMMY_MAHILA_UDYAMI", "STAND_UP_INDIA_WOMEN",
+            "PMEGP", "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_UDYAM_KRANTI", "CG_MMYSY"
+        ],
         "fund_quota_remaining": 1_800_000.0, "is_solvent": True,
     },
     {
         "id": 2, "branch_name": "CRGB Patan Branch", "institution_name": "Chhattisgarh Rajya Gramin Bank",
         "institution_type": "RRB", "ifsc_code": "CRGB0008162",
         "district": "Durg", "block": "Patan", "lat": 21.0392, "lon": 81.5398,
-        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI",
+            "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_MMYSY", "CG_UDYAM_KRANTI"
+        ],
         "fund_quota_remaining": 650_000.0, "is_solvent": True,
     },
     {
         "id": 3, "branch_name": "SBI Dhamdha Branch", "institution_name": "State Bank of India",
         "institution_type": "PSB", "ifsc_code": "SBIN0010835",
         "district": "Durg", "block": "Dhamdha", "lat": 21.4468, "lon": 81.3142,
-        "serves_scheme_codes": ["MICRO_FINANCE", "TERM_LOAN", "PMMY_MAHILA_UDYAMI", "STAND_UP_INDIA_WOMEN"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "TERM_LOAN", "PMMY_MAHILA_UDYAMI", "STAND_UP_INDIA_WOMEN",
+            "PMEGP", "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_UDYAM_KRANTI", "CG_MMYSY"
+        ],
         "fund_quota_remaining": 0.0, "is_solvent": True,   # quota exhausted: proves dynamic bypass
     },
     {
         "id": 4, "branch_name": "CRGB Dhamdha Branch", "institution_name": "Chhattisgarh Rajya Gramin Bank",
         "institution_type": "RRB", "ifsc_code": "CRGB0008111",
         "district": "Durg", "block": "Dhamdha", "lat": 21.4421, "lon": 81.3115,
-        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI",
+            "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_MMYSY", "CG_UDYAM_KRANTI"
+        ],
         "fund_quota_remaining": 850_000.0, "is_solvent": True,
     },
     {
@@ -130,14 +142,20 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
         "id": 7, "branch_name": "SBI Arang Branch", "institution_name": "State Bank of India",
         "institution_type": "PSB", "ifsc_code": "SBIN0010828",
         "district": "Raipur", "block": "Arang", "lat": 21.1965, "lon": 81.9664,
-        "serves_scheme_codes": ["MICRO_FINANCE", "TERM_LOAN", "PMMY_MAHILA_UDYAMI", "STAND_UP_INDIA_WOMEN"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "TERM_LOAN", "PMMY_MAHILA_UDYAMI", "STAND_UP_INDIA_WOMEN",
+            "PMEGP", "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_UDYAM_KRANTI", "CG_MMYSY"
+        ],
         "fund_quota_remaining": 1_600_000.0, "is_solvent": True,
     },
     {
         "id": 8, "branch_name": "CRGB Arang Branch", "institution_name": "Chhattisgarh Rajya Gramin Bank",
         "institution_type": "RRB", "ifsc_code": "CRGB0008204",
         "district": "Raipur", "block": "Arang", "lat": 21.1980, "lon": 81.9642,
-        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI",
+            "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_MMYSY", "CG_UDYAM_KRANTI"
+        ],
         "fund_quota_remaining": 700_000.0, "is_solvent": True,
     },
     {
@@ -151,7 +169,10 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
         "id": 10, "branch_name": "CRGB Telibandha Branch", "institution_name": "Chhattisgarh Rajya Gramin Bank",
         "institution_type": "RRB", "ifsc_code": "CRGB0000142",
         "district": "Raipur", "block": "Dharsiwa", "lat": 21.2330, "lon": 81.6890,
-        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI"],
+        "serves_scheme_codes": [
+            "MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI",
+            "PM_VISHWAKARMA", "PM_SVANIDHI", "CG_MMYSY", "CG_UDYAM_KRANTI"
+        ],
         "fund_quota_remaining": 1_100_000.0, "is_solvent": True,
     },
     {

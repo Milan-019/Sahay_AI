@@ -91,10 +91,11 @@ class ApplicantRequest(BaseModel):
   is_sc_st: bool = False
   is_greenfield: bool = True
   annual_family_income: float | None = Field(
-      None, description="Required only for NSFDC eligibility check"
+      None, description="Required only for NSFDC / MMYSY eligibility check"
   )
   is_rural: bool = True
   trade_category: str = "tailor"
+  state: str = "CG"
   language: str = "hi"  # "en", "hi", "mr", "ta"
 
 
@@ -109,6 +110,8 @@ class SchemeOfferResponse(BaseModel):
   moratorium_months: int
   is_affirmative_scheme: bool
   rebates_applied: list[str]
+  subsidy_text: str | None = None
+  portal_link: str | None = None
 
 
 class EmiScheduleResponse(BaseModel):
@@ -120,6 +123,8 @@ class EmiScheduleResponse(BaseModel):
   quarterly_emi: float
   total_repayment: float
   rural_metrics: dict | None = None
+  subsidy_text: str | None = None
+  portal_link: str | None = None
 
 
 class DigiLockerTokenRequest(BaseModel):
@@ -419,6 +424,8 @@ def match_applicant_schemes(request: ApplicantRequest):
       is_greenfield=request.is_greenfield,
       annual_family_income=request.annual_family_income,
       is_rural=request.is_rural,
+      trade_category=request.trade_category,
+      state=request.state,
   )
   try:
     offers = match_schemes(applicant)
@@ -437,6 +444,8 @@ def match_applicant_schemes(request: ApplicantRequest):
           moratorium_months=o.moratorium_months,
           is_affirmative_scheme=o.is_affirmative_scheme,
           rebates_applied=o.rebates_applied,
+          subsidy_text=o.subsidy_text,
+          portal_link=o.portal_link,
       )
       for o in offers
   ]
@@ -451,6 +460,8 @@ def get_emi_for_scheme(scheme_code: str, request: ApplicantRequest):
       is_greenfield=request.is_greenfield,
       annual_family_income=request.annual_family_income,
       is_rural=request.is_rural,
+      trade_category=request.trade_category,
+      state=request.state,
   )
   canonical_code = resolve_scheme_code(scheme_code)
   offers = match_schemes(applicant)
@@ -467,7 +478,7 @@ def get_emi_for_scheme(scheme_code: str, request: ApplicantRequest):
           status_code=404,
           detail=(
               f"Scheme '{scheme_code}' is not recognized. Supported schemes/aliases: "
-              "STAND_UP_INDIA, PMMY (MUDRA), NSFDC (MAHILA SAMRIDHI), MICRO_FINANCE, TERM_LOAN, PMEGP."
+              "STAND_UP_INDIA, PMMY (MUDRA), NSFDC (MAHILA SAMRIDHI), PM_VISHWAKARMA, PM_SVANIDHI, PMEGP, CG_UDYAM_KRANTI, CG_MMYSY, MICRO_FINANCE, TERM_LOAN."
           ),
       )
     # Recognized code, but get_scheme_offer_by_code will return None if the

@@ -197,6 +197,8 @@ def get_full_advisory_report(request: FullReportRequest):
         is_greenfield=request.is_greenfield,
         annual_family_income=request.annual_family_income,
         is_rural=request.is_rural,
+        trade_category=request.trade_category,
+        state="CG",
     )
     try:
         scheme_offers = match_schemes(applicant)
@@ -283,10 +285,13 @@ def get_full_advisory_report(request: FullReportRequest):
             "project_cost": best_scheme.project_cost, "margin_required": best_scheme.margin_required,
             "moratorium_months": best_scheme.moratorium_months,
             "rebates_applied": best_scheme.rebates_applied,
+            "subsidy_text": best_scheme.subsidy_text,
+            "portal_link": best_scheme.portal_link,
         },
         all_matched_schemes=[
             {"scheme_code": o.scheme_code, "scheme_name": o.scheme_name,
-             "effective_interest_rate": o.effective_interest_rate, "loan_amount": o.loan_amount}
+             "effective_interest_rate": o.effective_interest_rate, "loan_amount": o.loan_amount,
+             "subsidy_text": o.subsidy_text}
             for o in scheme_offers
         ],
         routed_partner=routed_partner,

@@ -169,3 +169,54 @@ Content-Type: application/json
   "applicant_full_name": "Priya Sharma",
   "applicant_date_of_birth": "1992-08-15"
 }
+
+
+### ==========================================================================
+### SOVEREIGN DOSSIER & BANKER VERIFICATION (Microservice & API-First Gateway)
+### ==========================================================================
+
+### 11. Create Sovereign Dossier with Copy-Proof ARN
+POST {{baseUrl}}/api/v1/dossiers/create
+Content-Type: application/json
+
+{
+  "applicant_name": "रेखा साहू (Rekha Sahu)",
+  "aadhaar_last4": "8921",
+  "district_code": "CG409",
+  "block_name": "Patan",
+  "trade_category": "tailor",
+  "loan_amount": 180000.0,
+  "margin_amount": 20000.0,
+  "scheme_code": "PMMY_MAHILA_UDYAMI",
+  "scheme_name": "PMMY Mahila Udyami",
+  "effective_interest_rate": 7.5,
+  "monthly_emi": 3610.0,
+  "daily_burden_inr": 120.0,
+  "daily_units_description": "2 सिले हुए कुर्ते / दिन",
+  "aadhaar_verified": true,
+  "pan_verified": true,
+  "passbook_verified": false,
+  "caste_verified": true,
+  "income_verified": null,
+  "competitor_count": 2,
+  "census_score": 8.4
+}
+
+### 12. Banker Underwriting Lookup via ARN
+GET {{baseUrl}}/api/v1/dossiers/SHY-CG409-68BSY-AP0X0
+Accept: application/json
+
+### 13. Banker Look-Up with DPDP Aadhaar Last-4 Challenge
+GET {{baseUrl}}/api/v1/dossiers/SHY-CG409-68BSY-AP0X0?aadhaar_challenge=8921
+Accept: application/json
+
+### 14. Officer Grants In-Principle Sanction
+PATCH {{baseUrl}}/api/v1/dossiers/SHY-CG409-68BSY-AP0X0/status
+Content-Type: application/json
+
+{
+  "status": "IN_PRINCIPLE_SANCTIONED",
+  "officer_name": "राजेश शर्मा",
+  "officer_designation": "वरिष्ठ कृषि क्षेत्र अधिकारी (Senior AFO)",
+  "bank_notes": "संप्रभु दस्तावेज़ व जनसांख्यिकी स्कोर मान्य। ऋण ₹1,80,000 सैद्धांतिक रूप से स्वीकृत।"
+}

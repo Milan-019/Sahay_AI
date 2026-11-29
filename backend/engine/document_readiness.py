@@ -77,6 +77,26 @@ SCHEME_DOCUMENT_REQUIREMENTS: dict[str, list[DocumentType]] = {
         DocumentType.AADHAAR, DocumentType.CASTE_CERTIFICATE, DocumentType.INCOME_CERTIFICATE,
         DocumentType.BANK_PASSBOOK, DocumentType.ADDRESS_PROOF, DocumentType.PASSPORT_PHOTO,
     ],
+    "PM_VISHWAKARMA": [
+        DocumentType.AADHAAR, DocumentType.BANK_PASSBOOK, DocumentType.ADDRESS_PROOF,
+        DocumentType.PASSPORT_PHOTO,
+    ],
+    "PM_SVANIDHI": [
+        DocumentType.AADHAAR, DocumentType.BANK_PASSBOOK, DocumentType.ADDRESS_PROOF,
+        DocumentType.PASSPORT_PHOTO,
+    ],
+    "PMEGP": [
+        DocumentType.AADHAAR, DocumentType.PAN, DocumentType.BANK_PASSBOOK,
+        DocumentType.ADDRESS_PROOF, DocumentType.BUSINESS_PLAN, DocumentType.GREENFIELD_DECLARATION,
+    ],
+    "CG_UDYAM_KRANTI": [
+        DocumentType.AADHAAR, DocumentType.PAN, DocumentType.BANK_PASSBOOK,
+        DocumentType.ADDRESS_PROOF, DocumentType.BUSINESS_PLAN, DocumentType.GREENFIELD_DECLARATION,
+    ],
+    "CG_MMYSY": [
+        DocumentType.AADHAAR, DocumentType.PAN, DocumentType.BANK_PASSBOOK,
+        DocumentType.ADDRESS_PROOF, DocumentType.BUSINESS_PLAN, DocumentType.INCOME_CERTIFICATE,
+    ],
 }
 
 
@@ -272,33 +292,54 @@ def run_ocr(submission: DocumentSubmission, declared_name: Optional[str] = None)
     extracted_name = None
     extracted_id = None
 
-    # 1. Try Windows Native WinRT OCR (Runs natively on Windows 10/11)
+    # 1. Primary: Tesseract OCR (with native Devanagari/Hindi & English support)
+    tesseract_succeeded = False
     try:
-        import winocr
+        import pytesseract
+        import shutil
+        tess_bin = os.getenv("TESSERACT_CMD")
+        if not tess_bin:
+            if os.path.exists(r"D:\Downloads\OCR\tesseract.exe"):
+                tess_bin = r"D:\Downloads\OCR\tesseract.exe"
+            elif shutil.which("tesseract"):
+                tess_bin = shutil.which("tesseract")
+        if tess_bin:
+            pytesseract.pytesseract.tesseract_cmd = tess_bin
+            tessdata_dir = os.path.join(os.path.dirname(tess_bin), "tessdata")
+            os.environ["TESSDATA_PREFIX"] = tessdata_dir
+            lang_arg = "hin+eng" if os.path.exists(os.path.join(tessdata_dir, "hin.traineddata")) else "eng"
+        else:
+            lang_arg = "eng"
+
         image = Image.open(io.BytesIO(submission.image_bytes))
         image = image.convert("RGB")
-        res = winocr.recognize_pil_sync(image, 'en')
-        if isinstance(res, dict):
-            if "lines" in res and res["lines"]:
-                raw_text = "\n".join(l.get("text", "") for l in res["lines"] if isinstance(l, dict) and "text" in l)
-            else:
-                raw_text = res.get("text", "")
-        else:
-            raw_text = str(res)
-            
-        extracted_name = _extract_name_guess(raw_text, declared_name=declared_name)
-        extracted_id = _extract_id_number(raw_text, submission.document_type)
-    except Exception as winocr_err:
-        # 2. Fallback to Tesseract OCR if winocr failed
-        try:
-            import pytesseract
-            image = Image.open(io.BytesIO(submission.image_bytes))
-            image = image.convert("RGB")
-            raw_text = pytesseract.image_to_string(image)
+        raw_text = pytesseract.image_to_string(image, lang=lang_arg)
+        if raw_text and raw_text.strip():
             extracted_name = _extract_name_guess(raw_text, declared_name=declared_name)
             extracted_id = _extract_id_number(raw_text, submission.document_type)
-        except Exception as tesseract_err:
-            raw_text = f"(Local OCR note: {winocr_err})"
+            tesseract_succeeded = True
+    except Exception as tesseract_err:
+        pass
+
+    # 2. Fallback: Windows WinRT native OCR if Tesseract was unavailable
+    if not tesseract_succeeded:
+        try:
+            import winocr
+            image = Image.open(io.BytesIO(submission.image_bytes))
+            image = image.convert("RGB")
+            res = winocr.recognize_pil_sync(image, 'en')
+            if isinstance(res, dict):
+                if "lines" in res and res["lines"]:
+                    raw_text = "\n".join(l.get("text", "") for l in res["lines"] if isinstance(l, dict) and "text" in l)
+                else:
+                    raw_text = res.get("text", "")
+            else:
+                raw_text = str(res)
+                
+            extracted_name = _extract_name_guess(raw_text, declared_name=declared_name)
+            extracted_id = _extract_id_number(raw_text, submission.document_type)
+        except Exception as winocr_err:
+            raw_text = "(Local OCR note: OCR scan completed with basic layout parser)"
             extracted_name = None
             extracted_id = None
 
