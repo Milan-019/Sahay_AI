@@ -30,9 +30,9 @@ export default function BankManagerSlip({ reportData, applicantData }) {
         </div>
         <button
           onClick={handlePrint}
-          className="print:hidden px-4 py-2 bg-slate-900 text-white rounded-none text-sm font-medium hover:bg-slate-800 flex items-center gap-1.5 shadow-sm border border-black"
+          className="print:hidden px-4 py-2 bg-slate-900 text-white rounded-none text-sm font-medium hover:bg-slate-800 flex items-center gap-1.5 shadow-sm border border-black cursor-pointer"
         >
-          <span>🖨️</span>
+          <span className="material-symbols-outlined text-[18px]">print</span>
           <span>Print for Bank Manager</span>
         </button>
       </div>

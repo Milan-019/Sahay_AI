@@ -12,6 +12,7 @@ const NAVBAR_I18N = {
     nav1: "योजना चयन",
     nav2: "व्यापार सलाहकार",
     nav3: "ऋण साथी",
+    navFaq: "सहायता व FAQ",
     cscHelpline: "CSC हेल्पलाइन",
     phone: "1800-202-0044",
   },
@@ -23,6 +24,7 @@ const NAVBAR_I18N = {
     nav1: "योजना निवड",
     nav2: "व्यवसाय सल्लागार",
     nav3: "कर्ज मित्र",
+    navFaq: "मदत व FAQ",
     cscHelpline: "CSC हेल्पलाइन",
     phone: "1800-202-0044",
   },
@@ -34,6 +36,7 @@ const NAVBAR_I18N = {
     nav1: "திட்ட தேர்வு",
     nav2: "வணிக ஆலோசகர்",
     nav3: "கடன் தோழன்",
+    navFaq: "உதவி & FAQ",
     cscHelpline: "CSC உதவி எண்",
     phone: "1800-202-0044",
   },
@@ -45,6 +48,7 @@ const NAVBAR_I18N = {
     nav1: "Scheme Matcher",
     nav2: "Business Advisor",
     nav3: "Loan Companion",
+    navFaq: "Help & FAQ",
     cscHelpline: "CSC Helpline",
     phone: "1800-202-0044",
   },
@@ -103,6 +107,7 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
     { key: "business-advisor", href: "/business-advisor", label: t.nav2 },
     { key: "scheme-matcher", href: "/scheme-matcher", label: t.nav1 },
     { key: "companion", href: "/companion", label: t.nav3 },
+    { key: "faq", href: "/faq", label: t.navFaq },
   ];
 
   return (
@@ -110,15 +115,15 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-20 flex items-center justify-between gap-6 sm:gap-8">
 
-          {/* Clean Brand Identity (No enclosing box border) */}
+          {/* Clean Brand Identity */}
           <Link
             href="/"
-            className="flex items-center gap-3.5 group flex-shrink-0 p-1.5 rounded-2xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(217,119,6,0.25)] hover:bg-[#fff4e8]/60"
+            className="flex items-center gap-3.5 group flex-shrink-0 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#fff4e8]"
           >
             <img
               src="/S_logo.png"
               alt="Sahay-AI Logo"
-              className="w-10 h-10 object-contain transition-transform duration-300 group-hover:scale-105"
+              className="w-10 h-10 object-contain transition-transform duration-200 group-hover:scale-105"
             />
             <div className="flex flex-col">
               <span className="font-serif text-xl sm:text-2xl font-normal text-[#221a10] tracking-tight group-hover:text-[#845400] transition-colors leading-tight">
@@ -130,18 +135,18 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
             </div>
           </Link>
 
-          {/* Clean Desktop Navigation Links (No box divs, no icons, ambient glow on hover) */}
-          <nav className="hidden lg:flex items-center gap-2 xl:gap-4">
+          {/* Clean Desktop Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-2 xl:gap-3">
             {navItems.map((item) => {
               const isActive = activePage === item.key;
               return (
                 <Link
                   key={item.key}
                   href={item.href}
-                  className={`px-4 xl:px-5 py-2 rounded-full text-xs xl:text-sm font-sans font-medium tracking-wide transition-all duration-300 ${
+                  className={`px-4 xl:px-5 py-2 rounded-full text-xs xl:text-sm font-sans font-medium tracking-wide transition-all duration-200 ${
                     isActive
-                      ? "text-[#845400] bg-[#fff0db] font-semibold shadow-[0_0_18px_rgba(217,119,6,0.3)] ring-1 ring-[#845400]/25"
-                      : "text-[#514536] hover:text-[#845400] hover:bg-[#fff4e8] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
+                      ? "text-[#845400] bg-[#fff0db] font-semibold border border-[#845400]/25 shadow-2xs"
+                      : "text-[#514536] hover:text-[#845400] hover:bg-[#fff4e8]"
                   }`}
                 >
                   {item.label}
@@ -153,10 +158,10 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
           {/* Right Utilities: CSC Helpline & Language Dropdown */}
           <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
 
-            {/* CSC Helpline Call Link (Clean, no icons or boxy divs, glowing on hover) */}
+            {/* CSC Helpline Call Link */}
             <a
               href="tel:18002020044"
-              className="hidden md:flex flex-col text-right px-3.5 py-1.5 rounded-xl transition-all duration-300 hover:bg-[#fff4e8] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)] group"
+              className="hidden md:flex flex-col text-right px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-[#fff4e8] group"
             >
               <span className="text-[10px] uppercase font-sans font-semibold text-[#8c7a6b] tracking-wider group-hover:text-[#845400] transition-colors">
                 {t.cscHelpline}
@@ -166,12 +171,12 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
               </span>
             </a>
 
-            {/* Language Selector Dropdown (Clean pill, no icons/emojis, glowing on hover) */}
+            {/* Language Selector Dropdown */}
             <div className="relative inline-block text-left" ref={dropdownRef}>
               <button
                 type="button"
                 onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-sans font-semibold text-[#845400] rounded-full transition-all duration-300 hover:bg-[#fff0db] hover:shadow-[0_0_22px_rgba(217,119,6,0.4)] focus:outline-none cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-sans font-semibold text-[#845400] rounded-full transition-all duration-200 hover:bg-[#fff0db] border border-transparent hover:border-[#845400]/20 focus:outline-none cursor-pointer"
                 aria-haspopup="true"
                 aria-expanded={langMenuOpen}
               >
@@ -187,20 +192,20 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
               </button>
 
               {langMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-md border border-[#e8dfcf] rounded-2xl shadow-xl z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute right-0 mt-2 w-48 bg-white border border-[#e8dfcf] rounded-2xl shadow-lg z-50 p-1.5 animate-in fade-in duration-150">
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8c7a6b]">
                     Language
                   </div>
-                  <div className="py-1">
+                  <div className="py-1 space-y-1">
                     {LANGUAGES.map((l) => (
                       <button
                         key={l.code}
                         type="button"
                         onClick={() => handleSelectLanguage(l.code)}
-                        className={`w-full text-left px-3.5 py-2 text-xs font-sans font-medium rounded-xl mx-auto transition-all duration-200 cursor-pointer ${
+                        className={`w-full text-left px-3.5 py-2 text-xs font-sans font-medium rounded-full mx-auto transition-all duration-150 cursor-pointer ${
                           lang === l.code
-                            ? "bg-[#fff0db] text-[#845400] font-bold shadow-[0_0_12px_rgba(217,119,6,0.25)]"
-                            : "text-[#221a10] hover:bg-[#fff4e8] hover:text-[#845400] hover:shadow-[0_0_16px_rgba(217,119,6,0.3)]"
+                            ? "bg-[#fff0db] text-[#845400] font-bold"
+                            : "text-[#221a10] hover:bg-[#fff4e8] hover:text-[#845400]"
                         }`}
                       >
                         {l.label}
@@ -211,11 +216,11 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
               )}
             </div>
 
-            {/* Mobile Hamburger Toggle (Clean 3-line CSS bars, no font icons, glowing on hover) */}
+            {/* Mobile Hamburger Toggle */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2.5 rounded-full text-[#514536] hover:text-[#845400] transition-all duration-300 hover:bg-[#fff0db] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)] cursor-pointer"
+              className="lg:hidden p-2.5 rounded-full text-[#514536] hover:text-[#845400] transition-colors hover:bg-[#fff0db] cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               <div className="w-5 h-4 flex flex-col justify-between">
@@ -242,7 +247,7 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#e8dfcf]/60 py-4 bg-[#fffbf7]/95 space-y-1.5 animate-in fade-in duration-150">
+          <div className="lg:hidden border-t border-[#e8dfcf]/60 py-4 bg-[#fffbf7]/95 space-y-2 animate-in fade-in duration-150">
             {navItems.map((item) => {
               const isActive = activePage === item.key;
               return (
@@ -250,10 +255,10 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
                   key={item.key}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-2.5 rounded-xl text-sm font-sans font-medium transition-all duration-300 ${
+                  className={`block px-5 py-2.5 rounded-full text-sm font-sans font-medium transition-all duration-150 ${
                     isActive
-                      ? "bg-[#fff0db] text-[#845400] font-semibold shadow-[0_0_16px_rgba(217,119,6,0.3)]"
-                      : "text-[#514536] hover:text-[#845400] hover:bg-[#fff4e8] hover:shadow-[0_0_18px_rgba(217,119,6,0.3)]"
+                      ? "bg-[#fff0db] text-[#845400] font-semibold border border-[#845400]/20"
+                      : "text-[#514536] hover:text-[#845400] hover:bg-[#fff4e8]"
                   }`}
                 >
                   {item.label}
@@ -268,7 +273,7 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
               </span>
               <a
                 href="tel:18002020044"
-                className="font-mono font-bold text-[#845400] hover:underline"
+                className="font-mono font-bold text-[#845400] hover:underline px-3 py-1 rounded-full hover:bg-[#fff0db]"
               >
                 {t.phone}
               </a>

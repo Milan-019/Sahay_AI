@@ -110,10 +110,10 @@ const BANNER_SLIDES = [
 ];
 
 const LANGUAGES = [
-  { code: "en", label: "English", sub: "Official / Default", native: "English", flag: "🌐" },
-  { code: "hi", label: "हिन्दी", sub: "Hindi", native: "हिन्दी", flag: "🇮🇳" },
-  { code: "mr", label: "मराठी", sub: "Marathi", native: "मराठी", flag: "🇮🇳" },
-  { code: "ta", label: "தமிழ்", sub: "Tamil", native: "தமிழ்", flag: "🇮🇳" },
+  { code: "en", label: "English", sub: "Official / Default", native: "English" },
+  { code: "hi", label: "हिन्दी", sub: "Hindi", native: "हिन्दी" },
+  { code: "mr", label: "मराठी", sub: "Marathi", native: "मराठी" },
+  { code: "ta", label: "தமிழ்", sub: "Tamil", native: "தமிழ்" },
 ];
 
 const HOME_I18N = {
@@ -557,10 +557,6 @@ export default function HomePage() {
             className="relative w-full max-w-lg bg-[#fffdfa] rounded-3xl shadow-2xl border-2 border-[#d6c4b1] p-6 sm:p-8 z-10 animate-fade-in-up overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Subtle decorative radial gradients */}
-            <div className="absolute -top-12 -right-12 w-40 h-40 bg-[#ffddb5]/30 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-[#cbe3cb]/30 rounded-full blur-2xl pointer-events-none" />
-
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 mb-6 relative z-10">
               <div className="flex items-center gap-3.5">
@@ -609,7 +605,9 @@ export default function HomePage() {
                       </span>
                     )}
 
-                    <span className="text-xl mb-1.5">{item.flag}</span>
+                    <span className="text-[10px] font-mono font-bold text-[#845400] bg-[#fff0db] px-2 py-0.5 rounded border border-[#845400]/20 mb-2">
+                      {item.code.toUpperCase()}
+                    </span>
                     <span className="font-serif text-lg sm:text-xl font-normal text-[#221a10] group-hover:text-[#845400] transition-colors leading-tight">
                       {item.native}
                     </span>

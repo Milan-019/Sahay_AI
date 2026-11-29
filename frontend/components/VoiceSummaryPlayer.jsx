@@ -4,10 +4,10 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { getSharedAudio, unlockAudio, splitIntoChunks } from "../lib/voiceAudio";
 
 const L = {
-  hi: { loading: "तैयार हो रहा है...", stop: "आवाज़ बंद करें", listen: "सुनिए (Audio Summary)", tap: "नतीजा सुनने के लिए दबाएँ", speaking: "नतीजा सुनाया जा रहा है", bhashini: "🇮🇳 भाषिणी (Bhashini) प्रामाणिक भारतीय आवाज़", sub: "ग्रामीण बहनों एवं उद्यमियों के लिए सरल आवाज़ संदेश" },
-  mr: { loading: "लोड होत आहे...", stop: "ऑडिओ थांबवा", listen: "ऐका (ऑडिओ)", tap: "निकाल ऐकण्यासाठी दाबा", speaking: "निकाल ऐकवला जात आहे", bhashini: "🇮🇳 भाषिणी (Bhashini) मूळ भारतीय आवाज", sub: "ग्रामीण उद्योजकांसाठी सोपा ऑडिओ संदेश" },
-  ta: { loading: "ஏற்றுகிறது...", stop: "நிறுத்து", listen: "கேளுங்கள் (ஆடியோ)", tap: "முடிவைக் கேட்க தொடவும்", speaking: "முடிவு வாசிக்கப்படுகிறது", bhashini: "🇮🇳 பாஷினி (Bhashini) இந்திய குரல்", sub: "கிராமப்புற தொழில்முனைவோருக்கான குரல் செய்தி" },
-  en: { loading: "Loading...", stop: "Stop Audio", listen: "Listen (Voice Summary)", tap: "Tap to hear your result", speaking: "Reading your result aloud", bhashini: "🇮🇳 Bhashini Indic AI Voice", sub: "Conversational voice guidance" },
+  hi: { loading: "तैयार हो रहा है...", stop: "आवाज़ बंद करें", listen: "सुनिए (Audio Summary)", tap: "नतीजा सुनने के लिए दबाएँ", speaking: "नतीजा सुनाया जा रहा है", bhashini: "भाषिणी (Bhashini) प्रामाणिक भारतीय आवाज़", sub: "ग्रामीण बहनों एवं उद्यमियों के लिए सरल आवाज़ संदेश" },
+  mr: { loading: "लोड होत आहे...", stop: "ऑडिओ थांबवा", listen: "ऐका (ऑडिओ)", tap: "निकाल ऐकण्यासाठी दाबा", speaking: "निकाल ऐकवला जात आहे", bhashini: "भाषिणी (Bhashini) मूळ भारतीय आवाज", sub: "ग्रामीण उद्योजकांसाठी सोपा ऑडिओ संदेश" },
+  ta: { loading: "ஏற்றுகிறது...", stop: "நிறுத்து", listen: "கேளுங்கள் (ஆடியோ)", tap: "முடிவைக் கேட்க தொடவும்", speaking: "முடிவு வாசிக்கப்படுகிறது", bhashini: "பாஷினி (Bhashini) இந்திய குரல்", sub: "கிராமப்புற தொழில்முனைவோருக்கான குரல் செய்தி" },
+  en: { loading: "Loading...", stop: "Stop Audio", listen: "Listen (Voice Summary)", tap: "Tap to hear your result", speaking: "Reading your result aloud", bhashini: "Bhashini Indic AI Voice", sub: "Conversational voice guidance" },
 };
 
 const BROWSER_LANG = { hi: "hi-IN", mr: "mr-IN", ta: "ta-IN", en: "en-IN" };
@@ -188,19 +188,26 @@ export default function VoiceSummaryPlayer({ text, language = "hi", title = "", 
 
   return (
     <>
-      <div ref={wrapRef} className="inline-flex items-center gap-2 p-2 bg-[#fff8f3] border border-[#d6c4b1] rounded-none shadow-xs">
+      <div ref={wrapRef} className="inline-flex items-center gap-2.5 p-2 bg-white border border-slate-200 rounded-xl shadow-2xs max-w-full">
         <button
           onClick={handleClick}
-          className={`px-4 py-2 rounded-none font-sans font-bold text-xs uppercase flex items-center gap-2 transition-all border border-[#221a10] ${status === "playing"
-              ? "bg-[#ba1a1a] text-white animate-pulse"
+          className={`px-4 py-2 rounded-lg font-sans font-bold text-xs uppercase flex items-center gap-2 transition-all cursor-pointer ${
+            status === "playing"
+              ? "bg-rose-600 text-white animate-pulse"
               : status === "loading"
-                ? "bg-[#6b4400] text-white opacity-90"
+                ? "bg-amber-600 text-white opacity-90"
                 : status === "blocked"
-                  ? "bg-[#845400] text-white animate-pulse ring-2 ring-[#845400] ring-offset-2"
-                  : "bg-[#845400] hover:bg-[#6b4400] text-white shadow-xs"
-            }`}
+                  ? "bg-[#d95c2e] text-white animate-pulse ring-2 ring-[#d95c2e]/40 ring-offset-2"
+                  : "bg-[#d95c2e] hover:bg-[#c24e23] text-white shadow-xs"
+          }`}
         >
-          <span>{status === "playing" ? "⏹️" : status === "loading" ? "⏳" : status === "blocked" ? "👆" : "🔊"}</span>
+          {status === "playing" ? (
+            <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" /></svg>
+          ) : status === "loading" ? (
+            <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+          ) : (
+            <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          )}
           <span>
             {status === "loading" ? t.loading
               : status === "playing" ? t.stop
@@ -208,16 +215,16 @@ export default function VoiceSummaryPlayer({ text, language = "hi", title = "", 
                   : title || t.listen}
           </span>
         </button>
-        <span className="text-xs text-[#514536] hidden sm:inline font-sans">
+        <span className="text-xs text-slate-500 hidden sm:inline font-sans truncate">
           {isBhashiniVoice ? t.bhashini : t.sub}
         </span>
       </div>
 
       {busy && !inView && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2 bg-[#221a10] text-white shadow-lg rounded-none border border-[#845400]">
-          <span className="text-xs font-sans">🔊 {t.speaking}</span>
-          <button onClick={stopAll} className="px-3 py-1 bg-[#ba1a1a] text-white text-xs font-bold uppercase rounded-none">
-            ⏹️ {t.stop}
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 bg-slate-900 text-white shadow-lg rounded-xl border border-slate-700 max-w-[90vw]">
+          <span className="text-xs font-sans truncate">{t.speaking}</span>
+          <button onClick={stopAll} className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold uppercase rounded-lg shrink-0 cursor-pointer">
+            {t.stop}
           </button>
         </div>
       )}

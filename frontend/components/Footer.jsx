@@ -24,6 +24,7 @@ const FOOTER_I18N = {
     toolBranchRouter: "Spatial branch router",
     toolAppraisalSlip: "Banker appraisal slip",
     toolDigilocker: "DigiLocker sync",
+    helpFaq: "FAQ & Process Guides",
     helpHelpline: "Helpline 14599",
     helpZeroPii: "Zero-PII guarantee",
     helpForm: "Statutory Form II-B",
@@ -51,6 +52,7 @@ const FOOTER_I18N = {
     toolBranchRouter: "निकटतम बैंक नेविगेटर",
     toolAppraisalSlip: "बैंक प्रबंधक प्रोजेक्ट स्लिप",
     toolDigilocker: "डिजीलॉकर सत्यापन",
+    helpFaq: "FAQ व प्रक्रिया निर्देशिका",
     helpHelpline: "हेल्पलाइन 14599",
     helpZeroPii: "शून्य-डेटा गोपनीयता गारंटी",
     helpForm: "वैधानिक प्रपत्र II-B",
@@ -78,6 +80,7 @@ const FOOTER_I18N = {
     toolBranchRouter: "जवळची बँक शाखा मार्गदर्शक",
     toolAppraisalSlip: "बँक व्यवस्थापक प्रकल्प स्लिप",
     toolDigilocker: "डिजीलॉकर पडताळणी",
+    helpFaq: "FAQ व प्रक्रिया मार्गदर्शक",
     helpHelpline: "हेल्पलाइन 14599",
     helpZeroPii: "शून्य-डेटा गोपनीयता हमी",
     helpForm: "वैधानिक प्रपत्र II-B",
@@ -105,6 +108,7 @@ const FOOTER_I18N = {
     toolBranchRouter: "வங்கி கிளை வழிசெலுத்தல்",
     toolAppraisalSlip: "வங்கி மேலாளர் அறிக்கை",
     toolDigilocker: "டிஜிலாக்கர் இணைப்பு",
+    helpFaq: "அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)",
     helpHelpline: "உதவி எண் 14599",
     helpZeroPii: "பூஜ்ஜிய-தரவு தனியுரிமை உத்தரவாதம்",
     helpForm: "சட்டப்பூர்வ படிவம் II-B",
@@ -228,7 +232,7 @@ export default function Footer({ lang: propLang, setLang: propSetLang }) {
         {/* Right Column: 3 Link Columns + Language Pill */}
         <div className="lg:col-span-6 flex flex-col justify-between h-full pt-1">
           {/* Minimalist Navigation Columns */}
-          <div className="grid grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8">
             <div>
               <h4 className="text-xs font-bold text-[#1e293b] uppercase tracking-wider mb-3">
                 {t.colServicesTitle}
@@ -290,6 +294,11 @@ export default function Footer({ lang: propLang, setLang: propSetLang }) {
                 {t.colHelpTitle}
               </h4>
               <ul className="space-y-2 text-xs sm:text-sm text-[#524638]">
+                <li>
+                  <Link href="/faq" className="hover:text-[#1e293b] hover:underline transition-colors block font-medium">
+                    {t.helpFaq}
+                  </Link>
+                </li>
                 <li>
                   <a href="tel:14599" className="hover:text-[#1e293b] hover:underline transition-colors block">
                     {t.helpHelpline}

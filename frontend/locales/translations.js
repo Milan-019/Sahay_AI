@@ -86,8 +86,8 @@ export const translations = {
     dailyGross: "Total Daily Inflow",
     dailyEmiTarget: "Daily Bank EMI Quota",
     dailyNetSurplus: "Net Daily Household Surplus",
-    dailyAdviceGood: "✅ Great job! Today's bank repayment quota is securely covered.",
-    dailyAdviceWarning: "⚠️ Lower footfall today. Consider saving an extra ₹50 tomorrow to stay on track.",
+    dailyAdviceGood: "Great job! Today's bank repayment quota is securely covered.",
+    dailyAdviceWarning: "Lower footfall today. Consider saving an extra ₹50 tomorrow to stay on track.",
     
     complianceTitle: "Mandatory Regulatory & Insurance Check",
     udhyamReg: "Udyam MSME Registration Certificate",
@@ -106,7 +106,7 @@ export const translations = {
     
     // Common / Controls
     langSelect: "भाषा",
-    listenAudio: "🔊 आवाज़ में सुनें (Audio)",
+    listenAudio: "आवाज़ में सुनें (Audio)",
     stopAudio: "आवाज़ बंद करें",
     printSlip: "बैंक मैनेजर स्लिप प्रिंट करें",
     viewSimple: "दीदी / आवेदक दृश्य (सरल)",
@@ -181,8 +181,8 @@ export const translations = {
     dailyGross: "आज की कुल कमाई",
     dailyEmiTarget: "आज की बैंक किश्त का हिस्सा",
     dailyNetSurplus: "घर के खर्च के लिए बची शुद्ध बचत",
-    dailyAdviceGood: "✅ बहुत बढ़िया! आज की बैंक किश्त का पैसा सुरक्षित रूप से अलग हो गया है।",
-    dailyAdviceWarning: "⚠️ आज ग्राहक कम रहे। कल ₹50 अतिरिक्त बचाने की कोशिश करें ताकि किश्त पर असर न पड़े।",
+    dailyAdviceGood: "बहुत बढ़िया! आज की बैंक किश्त का पैसा सुरक्षित रूप से अलग हो गया है।",
+    dailyAdviceWarning: "आज ग्राहक कम रहे। कल ₹50 अतिरिक्त बचाने की कोशिश करें ताकि किश्त पर असर न पड़े।",
     
     complianceTitle: "जरूरी सरकारी प्रमाणपत्र एवं बीमा जांच",
     udhyamReg: "उद्यम एमएसएमई (Udyam) पंजीकरण",
@@ -201,7 +201,7 @@ export const translations = {
     
     // Common / Controls
     langSelect: "भाषा",
-    listenAudio: "🔊 ऑडिओमध्ये ऐका",
+    listenAudio: "ऑडिओमध्ये ऐका",
     stopAudio: "ऑडिओ थांबवा",
     printSlip: "बँक व्यवस्थापक स्लिप प्रिंट करा",
     viewSimple: "अर्जदार दृश्य (सोपे)",
@@ -276,8 +276,8 @@ export const translations = {
     dailyGross: "आजची एकूण कमाई",
     dailyEmiTarget: "आजचा बँक हप्त्याचा वाटा",
     dailyNetSurplus: "घरखर्चासाठी उरलेली निव्वळ बचत",
-    dailyAdviceGood: "✅ उत्तम! आजचा बँकेचा हप्ता सुरक्षितपणे बाजूला ठेवला गेला आहे.",
-    dailyAdviceWarning: "⚠️ आज ग्राहक कमी होते. उद्या थोडे जास्त काम करून हप्ता भरपाई करा.",
+    dailyAdviceGood: "उत्तम! आजचा बँकेचा हप्ता सुरक्षितपणे बाजूला ठेवला गेला आहे.",
+    dailyAdviceWarning: "आज ग्राहक कमी होते. उद्या थोडे जास्त काम करून हप्ता भरपाई करा.",
     
     complianceTitle: "आवश्यक शासकीय प्रमाणपत्रे आणि विमा तपासणी",
     udhyamReg: "उद्यम एमएसएमई नोंदणी प्रमाणपत्र",
@@ -296,7 +296,7 @@ export const translations = {
     
     // Common / Controls
     langSelect: "மொழி",
-    listenAudio: "🔊 குரல் வழி விளக்கம் கேட்கவும்",
+    listenAudio: "குரல் வழி விளக்கம் கேட்கவும்",
     stopAudio: "ஆடியோவை நிறுத்து",
     printSlip: "வங்கி மேலாளர் சீட்டை அச்சிடவும்",
     viewSimple: "விண்ணப்பதாரர் பார்வை (எளிமையானது)",
@@ -371,8 +371,8 @@ export const translations = {
     dailyGross: "இன்றைய மொத்த வருமானம்",
     dailyEmiTarget: "இன்றைய வங்கி தவணை ஒதுக்கீடு",
     dailyNetSurplus: "குடும்ப செலவுக்கு மீதமுள்ள நிகர லாபம்",
-    dailyAdviceGood: "✅ அருமை! இன்றைய வங்கி தவணை தொகை பாதுகாப்பாக ஒதுக்கப்பட்டுள்ளது.",
-    dailyAdviceWarning: "⚠️ இன்று வாடிக்கையாளர் வரவு குறைவு. தவணை பாதிக்கப்படாமல் இருக்க நாளை கூடுதல் சேமிப்பு செய்யவும்.",
+    dailyAdviceGood: "அருமை! இன்றைய வங்கி தவணை தொகை பாதுகாப்பாக ஒதுக்கப்பட்டுள்ளது.",
+    dailyAdviceWarning: "இன்று வாடிக்கையாளர் வரவு குறைவு. தவணை பாதிக்கப்படாமல் இருக்க நாளை கூடுதல் சேமிப்பு செய்யவும்.",
     
     complianceTitle: "கட்டாய ஒழுங்குமுறை மற்றும் காப்பீடு சரிபார்ப்பு",
     udhyamReg: "உத்யம் MSME பதிவு சான்றிதழ்",

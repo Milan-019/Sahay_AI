@@ -12,7 +12,7 @@ const PERSONAS = [
     caste: "OBC",
     gender: "F",
     dob: "1988-06-15",
-    avatar: "👩‍🌾",
+    avatar: "SS",
     docs: [
       { name: "Aadhaar Card", issuer: "UIDAI", code: "ADHAR" },
       { name: "PAN Card", issuer: "Income Tax Dept", code: "PANCR" },
@@ -30,7 +30,7 @@ const PERSONAS = [
     caste: "SC",
     gender: "F",
     dob: "1992-08-15",
-    avatar: "👩‍💼",
+    avatar: "PS",
     docs: [
       { name: "Aadhaar Card", issuer: "UIDAI", code: "ADHAR" },
       { name: "PAN Card", issuer: "Income Tax Dept", code: "PANCR" },
@@ -49,7 +49,7 @@ const PERSONAS = [
     caste: "General",
     gender: "M",
     dob: "1982-11-20",
-    avatar: "👨‍🍳",
+    avatar: "RK",
     docs: [
       { name: "Aadhaar Card", issuer: "UIDAI", code: "ADHAR" },
       { name: "PAN Card", issuer: "Income Tax Dept", code: "PANCR" },
@@ -247,8 +247,8 @@ export default function MockDigiLockerModal({
         {/* MeriPehchaan / DigiLocker Header */}
         <div className="bg-[#0b3a75] px-6 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center font-bold text-lg border border-white/20">
-              🇮🇳
+            <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs tracking-wider border border-white/20">
+              GOI
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -291,7 +291,7 @@ export default function MockDigiLockerModal({
         <div className="p-6 max-h-[72vh] overflow-y-auto">
           {errorMsg && (
             <div className="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800 flex items-center gap-2">
-              <span className="font-bold">⚠️</span>
+              <span className="font-bold material-symbols-outlined text-[16px]">error</span>
               <span>{errorMsg}</span>
             </div>
           )}
@@ -383,7 +383,7 @@ export default function MockDigiLockerModal({
 
               <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 mb-5 flex items-center justify-between text-xs text-blue-900">
                 <div className="flex items-center gap-2">
-                  <span>📱</span>
+                  <span className="material-symbols-outlined text-sm">smartphone</span>
                   <span>Mock Mobile: +91 ••••••{selectedPersona.mobile?.slice(-4) || "3210"}</span>
                 </div>
                 <button
@@ -466,7 +466,7 @@ export default function MockDigiLockerModal({
               {/* Missing Physical Document Notice */}
               <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 mb-4 text-xs text-amber-900">
                 <div className="font-bold flex items-center gap-1.5 mb-1">
-                  <span>ℹ️</span>
+                  <span className="material-symbols-outlined text-sm">info</span>
                   <span>Physical Documents (Not in DigiLocker):</span>
                 </div>
                 <p className="text-[11px] text-amber-800 leading-relaxed">
@@ -508,7 +508,7 @@ export default function MockDigiLockerModal({
                     </>
                   ) : (
                     <>
-                      <span>🔒</span>
+                      <span className="material-symbols-outlined text-sm">lock</span>
                       <span>{t.grantConsent}</span>
                     </>
                   )}
@@ -534,7 +534,7 @@ export default function MockDigiLockerModal({
         {/* Footer Security Badge */}
         <div className="bg-slate-100/80 px-6 py-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-1.5">
-            <span>🛡️</span>
+            <span className="material-symbols-outlined text-sm">verified_user</span>
             <span>256-Bit SSL Encrypted • Government of India e-Governance Standard</span>
           </div>
           <span className="font-mono text-[10px]">ISO 27001 Certified</span>

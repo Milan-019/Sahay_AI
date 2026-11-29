@@ -36,12 +36,44 @@
   --accent-strong: #c24e23;
 }
 
+html,
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #f8fafc;
   color: #1e293b;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
+  max-width: 100vw;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* GPU-Accelerated Rural Low-Bandwidth Skeleton Shimmer */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f1f5f9 0%,
+    #e2e8f0 35%,
+    #cbd5e1 50%,
+    #e2e8f0 65%,
+    #f1f5f9 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  will-change: background-position;
 }
 
 .leaflet-popup-tip {
@@ -115,15 +147,4 @@ body {
 
 .delay-500 {
   animation-delay: 500ms;
-}
-
-/* Ambient Nav Link & Button Glow Effect on Hover */
-.nav-glow {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.nav-glow:hover {
-  box-shadow: 0 0 22px rgba(217, 119, 6, 0.35), 0 0 8px rgba(217, 119, 6, 0.2);
-  background-color: rgba(255, 240, 219, 0.75);
-  border-color: rgba(217, 119, 6, 0.35);
 }
