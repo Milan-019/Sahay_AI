@@ -65,7 +65,7 @@ Sahay-AI uses a decoupled, resilient architecture designed to function smoothly 
  └─────────┘              └───────────┘  └─────────┘      └────────┘└─────┘   └───────┘           └─────────┘     └───────────┘
 ```
 
-> 📖 **Deep Dive:** Detailed diagrams, sequence charts, and mathematical models are documented in [ARCHITECTURE.md](file:///d:/Work/sahayAI/ARCHITECTURE.md).
+> 📖 **Deep Dive:** Detailed diagrams, sequence charts, and mathematical models are documented in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
@@ -229,7 +229,7 @@ npm run dev
 
 ## 🧪 Testing with Sample Data
 
-Sahay-AI comes with ready-to-run sample data and automated tests located in [sample_data/](file:///d:/Work/sahayAI/sample_data).
+Sahay-AI comes with ready-to-run sample data and automated tests located in [sample_data/](sample_data/).
 
 ### Option A: Run the Automated Python Test Runner
 With the backend running on port 8000:
@@ -246,7 +246,7 @@ This tests:
 7. End-to-end full advisory report `/api/advisory/full-report`
 
 ### Option B: Execute REST Requests
-Use [sample_data/test_requests.http](file:///d:/Work/sahayAI/sample_data/test_requests.http) inside VS Code (using REST Client) or import into Postman/Bruno.
+Use [sample_data/test_requests.http](sample_data/test_requests.http) inside VS Code (using REST Client) or import into Postman/Bruno.
 
 ---
 
@@ -322,4 +322,4 @@ Executes the unified end-to-end flow: **Engine 1** (Feasibility) $\to$ **Engine 
 
 ## 📜 License
 
-This project is licensed under the MIT License — see the [LICENSE](file:///d:/Work/sahayAI/backend/LICENSE) file for details.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
