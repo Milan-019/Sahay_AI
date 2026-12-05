@@ -114,7 +114,7 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
     },
     {
         "id": 4, "branch_name": "CRGB Dhamdha Branch", "institution_name": "Chhattisgarh Rajya Gramin Bank",
-        "institution_type": "RRB", "ifsc_code": "CRGB0008111",
+        "institution_type": "RRB", "ifsc_code": "CRGB0008119",
         "district": "Durg", "block": "Dhamdha", "lat": 21.4421, "lon": 81.3115,
         "serves_scheme_codes": [
             "MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI",
@@ -131,8 +131,8 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
         "fund_quota_remaining": 3_500_000.0, "is_solvent": True,
     },
     {
-        "id": 6, "branch_name": "PNB Sector 1 Bhilai", "institution_name": "Punjab National Bank",
-        "institution_type": "PSB", "ifsc_code": "PUNB0005700",
+        "id": 6, "branch_name": "PNB Civic Centre Bhilai", "institution_name": "Punjab National Bank",
+        "institution_type": "PSB", "ifsc_code": "PUNB0007600",
         "district": "Durg", "block": "Durg", "lat": 21.2140, "lon": 81.3812,
         "serves_scheme_codes": ["TERM_LOAN", "STAND_UP_INDIA_WOMEN", "PMMY_MAHILA_UDYAMI"],
         "fund_quota_remaining": 4_000_000.0, "is_solvent": False,   # NPA flag: proves solvency filter
@@ -150,7 +150,7 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
     },
     {
         "id": 8, "branch_name": "CRGB Arang Branch", "institution_name": "Chhattisgarh Rajya Gramin Bank",
-        "institution_type": "RRB", "ifsc_code": "CRGB0008204",
+        "institution_type": "RRB", "ifsc_code": "CRGB0000104",
         "district": "Raipur", "block": "Arang", "lat": 21.1980, "lon": 81.9642,
         "serves_scheme_codes": [
             "MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "NSFDC_MAHILA_SAMRIDHI",
@@ -160,7 +160,7 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
     },
     {
         "id": 9, "branch_name": "SBI Abhanpur Branch", "institution_name": "State Bank of India",
-        "institution_type": "PSB", "ifsc_code": "SBIN0010827",
+        "institution_type": "PSB", "ifsc_code": "SBIN0013487",
         "district": "Raipur", "block": "Abhanpur", "lat": 21.0543, "lon": 81.7485,
         "serves_scheme_codes": ["MICRO_FINANCE", "TERM_LOAN", "STAND_UP_INDIA_WOMEN", "PMMY_MAHILA_UDYAMI"],
         "fund_quota_remaining": 2_200_000.0, "is_solvent": True,
@@ -180,8 +180,90 @@ SEED_BRANCHES: List[Dict[str, Any]] = [
         "institution_name": "Chhattisgarh State Channelizing Agency (SCA)",
         "institution_type": "SCA", "ifsc_code": None,
         "district": "Raipur", "block": "Dharsiwa", "lat": 21.2514, "lon": 81.6296,
-        "serves_scheme_codes": ["NSFDC_MAHILA_SAMRIDHI", "MICRO_FINANCE", "TERM_LOAN"],
+        "serves_scheme_codes": ["NSFDC_MAHILA_SAMRIDHI", "MICRO_FINANCE", "TERM_LOAN", "CG_UDYAM_KRANTI", "CG_MMYSY"],
         "fund_quota_remaining": 5_000_000.0, "is_solvent": True,
+    },
+    # --- GOVERNMENT LENDING AGENCIES / DTIC / SIDBI / CO-OP ---
+    {
+        "id": 12, "branch_name": "DTIC (District Industries Centre) Durg",
+        "institution_name": "Directorate of Industries (DTIC/DIC) — Govt. Lending Agency",
+        "institution_type": "SCA", "ifsc_code": None,
+        "district": "Durg", "block": "Durg", "lat": 21.1862, "lon": 81.2795,
+        "serves_scheme_codes": ["PMEGP", "CG_UDYAM_KRANTI", "CG_MMYSY", "PM_VISHWAKARMA", "TERM_LOAN"],
+        "fund_quota_remaining": 8_000_000.0, "is_solvent": True,
+    },
+    {
+        "id": 13, "branch_name": "DTIC (District Industries Centre) Raipur",
+        "institution_name": "Directorate of Industries (DTIC/DIC) — Govt. Lending Agency",
+        "institution_type": "SCA", "ifsc_code": None,
+        "district": "Raipur", "block": "Dharsiwa", "lat": 21.2442, "lon": 81.6412,
+        "serves_scheme_codes": ["PMEGP", "CG_UDYAM_KRANTI", "CG_MMYSY", "PM_VISHWAKARMA", "TERM_LOAN"],
+        "fund_quota_remaining": 10_000_000.0, "is_solvent": True,
+    },
+    {
+        "id": 14, "branch_name": "SIDBI Raipur MSME Facilitation Office",
+        "institution_name": "Small Industries Development Bank of India (SIDBI)",
+        "institution_type": "SCA", "ifsc_code": None,
+        "district": "Raipur", "block": "Dharsiwa", "lat": 21.2478, "lon": 81.6476,
+        "serves_scheme_codes": ["TERM_LOAN", "PMEGP", "STAND_UP_INDIA_WOMEN", "PMMY_MAHILA_UDYAMI", "MICRO_FINANCE"],
+        "fund_quota_remaining": 12_000_000.0, "is_solvent": True,
+    },
+    {
+        "id": 15, "branch_name": "DCCB Patan Co-op Credit Branch",
+        "institution_name": "Zila Sahakari Kendriya Bank (Durg Co-op)",
+        "institution_type": "SCA", "ifsc_code": "UTIB0SJSD01",
+        "district": "Durg", "block": "Patan", "lat": 21.0352, "lon": 81.5345,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "CG_MMYSY", "CG_UDYAM_KRANTI", "PM_VISHWAKARMA"],
+        "fund_quota_remaining": 1_500_000.0, "is_solvent": True,
+    },
+    {
+        "id": 21, "branch_name": "DCCB Arang Co-op Credit Branch",
+        "institution_name": "Zila Sahakari Kendriya Bank (Raipur Co-op)",
+        "institution_type": "SCA", "ifsc_code": None,
+        "district": "Raipur", "block": "Arang", "lat": 21.1995, "lon": 81.9685,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "CG_MMYSY", "CG_UDYAM_KRANTI", "PM_VISHWAKARMA"],
+        "fund_quota_remaining": 1_400_000.0, "is_solvent": True,
+    },
+    # --- RBI-REGISTERED NBFCs & MICROFINANCE INSTITUTIONS (NBFC_MFI) ---
+    {
+        "id": 16, "branch_name": "Spandana Sphoorty NBFC-MFI Patan",
+        "institution_name": "Spandana Sphoorty Financial Ltd (NBFC-MFI)",
+        "institution_type": "NBFC_MFI", "ifsc_code": None,
+        "district": "Durg", "block": "Patan", "lat": 21.0381, "lon": 81.5412,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+        "fund_quota_remaining": 1_200_000.0, "is_solvent": True,
+    },
+    {
+        "id": 17, "branch_name": "Annapurna Finance NBFC-MFI Durg",
+        "institution_name": "Annapurna Finance Pvt Ltd (MUDRA Partner NBFC-MFI)",
+        "institution_type": "NBFC_MFI", "ifsc_code": None,
+        "district": "Durg", "block": "Durg", "lat": 21.1938, "lon": 81.2912,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI", "TERM_LOAN"],
+        "fund_quota_remaining": 2_500_000.0, "is_solvent": True,
+    },
+    {
+        "id": 18, "branch_name": "Satin Creditcare NBFC-MFI Dhamdha",
+        "institution_name": "Satin Creditcare Network Ltd (NBFC-MFI)",
+        "institution_type": "NBFC_MFI", "ifsc_code": None,
+        "district": "Durg", "block": "Dhamdha", "lat": 21.4445, "lon": 81.3168,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+        "fund_quota_remaining": 1_100_000.0, "is_solvent": True,
+    },
+    {
+        "id": 19, "branch_name": "CreditAccess Grameen NBFC-MFI Arang",
+        "institution_name": "CreditAccess Grameen Ltd (NBFC-MFI)",
+        "institution_type": "NBFC_MFI", "ifsc_code": None,
+        "district": "Raipur", "block": "Arang", "lat": 21.1950, "lon": 81.9618,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+        "fund_quota_remaining": 1_300_000.0, "is_solvent": True,
+    },
+    {
+        "id": 20, "branch_name": "Muthoot Microfin NBFC-MFI Abhanpur",
+        "institution_name": "Muthoot Microfin Ltd (NBFC-MFI)",
+        "institution_type": "NBFC_MFI", "ifsc_code": None,
+        "district": "Raipur", "block": "Abhanpur", "lat": 21.0568, "lon": 81.7510,
+        "serves_scheme_codes": ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+        "fund_quota_remaining": 1_250_000.0, "is_solvent": True,
     },
 ]
 

@@ -112,6 +112,9 @@ class SchemeOfferResponse(BaseModel):
   rebates_applied: list[str]
   subsidy_text: str | None = None
   portal_link: str | None = None
+  official_source: str | None = None
+  eligibility_criteria: list[str] = Field(default_factory=list)
+  required_documents: list[str] = Field(default_factory=list)
 
 
 class EmiScheduleResponse(BaseModel):
@@ -125,6 +128,9 @@ class EmiScheduleResponse(BaseModel):
   rural_metrics: dict | None = None
   subsidy_text: str | None = None
   portal_link: str | None = None
+  official_source: str | None = None
+  eligibility_criteria: list[str] = Field(default_factory=list)
+  required_documents: list[str] = Field(default_factory=list)
 
 
 class DigiLockerTokenRequest(BaseModel):
@@ -428,7 +434,7 @@ def match_applicant_schemes(request: ApplicantRequest):
       state=request.state,
   )
   try:
-    offers = match_schemes(applicant)
+    offers = match_schemes(applicant, language=request.language)
   except ValueError as e:
     raise HTTPException(status_code=400, detail=str(e))
 
@@ -446,6 +452,9 @@ def match_applicant_schemes(request: ApplicantRequest):
           rebates_applied=o.rebates_applied,
           subsidy_text=o.subsidy_text,
           portal_link=o.portal_link,
+          official_source=o.official_source,
+          eligibility_criteria=o.eligibility_criteria,
+          required_documents=o.required_documents,
       )
       for o in offers
   ]
@@ -464,7 +473,7 @@ def get_emi_for_scheme(scheme_code: str, request: ApplicantRequest):
       state=request.state,
   )
   canonical_code = resolve_scheme_code(scheme_code)
-  offers = match_schemes(applicant)
+  offers = match_schemes(applicant, language=request.language)
   matched = next((o for o in offers if o.scheme_code == canonical_code), None)
 
   # Not in the eligible match list — check WHY before assuming "unknown code".
@@ -484,7 +493,7 @@ def get_emi_for_scheme(scheme_code: str, request: ApplicantRequest):
     # Recognized code, but get_scheme_offer_by_code will return None if the
     # applicant genuinely doesn't qualify — surface that as 403, not a
     # fabricated offer (see finance.py's get_scheme_offer_by_code docstring).
-    matched = get_scheme_offer_by_code(canonical_code, applicant)
+    matched = get_scheme_offer_by_code(canonical_code, applicant, language=request.language)
     if matched is None:
       raise HTTPException(
           status_code=403,

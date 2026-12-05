@@ -10,8 +10,9 @@ partner routing. This is the "companion" data flow your frontend's
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from engine.feasibility import LocationInput, generate_feasibility_report
-from engine.finance import Applicant, match_schemes, enrich_rural_emi_metrics
+from engine.feasibility import LocationInput, generate_feasibility_report, get_competitor_density
+from engine.finance import Applicant, match_schemes, enrich_rural_emi_metrics, generate_emi_schedule
+from engine.unit_economics import compute_unit_economics
 from engine.spatial import smart_route_application
 from engine.document_readiness import (
     DeclaredIdentity,
@@ -31,7 +32,31 @@ class FeasibilityRequest(BaseModel):
     longitude: float = 81.5369
     trade_category: str
     radius_meters: int = 5000
-    language: str = "hi"  # "en", "hi", "mr", "ta"
+    language: str = "hi"  # "en", "hi", "hne", "mr", "ta"
+    available_margin: float | None = None
+    project_cost: float | None = None
+    custom_selling_price: float | None = None
+    home_based: bool = False
+    is_women_entrepreneur: bool = False
+    is_sc_st: bool = False
+
+
+class UnitEconomicsRequest(BaseModel):
+    trade_category: str
+    project_cost: float | None = None
+    available_margin: float | None = None
+    monthly_emi: float | None = None
+    loan_amount: float | None = None
+    moratorium_months: int = 3
+    scheme_code: str | None = None
+    scheme_name: str | None = None
+    is_women_entrepreneur: bool = False
+    is_sc_st: bool = False
+    is_rural: bool = True
+    competitor_count: int = 0
+    custom_selling_price: float | None = None
+    home_based: bool = False
+    language: str = "hi"
 
 
 class CompetitorPointOut(BaseModel):
@@ -48,6 +73,8 @@ class FeasibilityResponse(BaseModel):
     demographics: dict
     competitor_count: int
     competitor_density_is_live: bool
+    competitor_data_source: str = "OpenStreetMap Live (Overpass / Nominatim)"
+    effective_radius_km: float = 5.0
     swot: dict
     opportunity_analysis: str
     pricing_guidance: str
@@ -55,14 +82,81 @@ class FeasibilityResponse(BaseModel):
     audio_script: str
     language: str = "hi"
     competitors: list[CompetitorPointOut] = Field(default_factory=list)
+    unit_economics: dict | None = None
+
+
+@router.get("/live-competitors")
+def get_live_competitors_endpoint(
+    lat: float,
+    lon: float,
+    trade_category: str,
+    block_name: str = "patan",
+    radius_meters: int = 5000,
+):
+    """
+    Lightweight live OpenStreetMap Overpass/Nominatim/Photon query so the UI
+    immediately updates local competition counts and shop names on trade/block selection.
+    """
+    loc = LocationInput(
+        block_name=block_name,
+        latitude=lat,
+        longitude=lon,
+        trade_category=trade_category,
+    )
+    res = get_competitor_density(loc, radius_meters=radius_meters)
+    return {
+        "trade_category": res.trade_category,
+        "competitor_count": res.competitor_count,
+        "is_live": res.is_live,
+        "data_source": res.data_source,
+        "effective_radius_km": res.effective_radius_km,
+        "competitors": [
+            {
+                "osm_id": c.osm_id,
+                "lat": c.lat,
+                "lon": c.lon,
+                "name": c.name,
+                "shop_type": c.shop_type,
+                "distance_km": f"{c.distance_km:.2f}" if c.distance_km is not None else None,
+            }
+            for c in res.competitors
+        ],
+    }
+
+
+@router.post("/unit-economics")
+def get_unit_economics_endpoint(request: UnitEconomicsRequest):
+    """
+    Fast deterministic setup cost, pricing band, break-even point & DSCR calculator
+    backed by KVIC PMEGP / MoFPI PMFME / NABARD model DPR norms.
+    Used both at initial feasibility and for interactive price/rent simulation.
+    """
+    return compute_unit_economics(
+        trade_category=request.trade_category,
+        project_cost=request.project_cost,
+        available_margin=request.available_margin,
+        monthly_emi=request.monthly_emi,
+        loan_amount=request.loan_amount,
+        moratorium_months=request.moratorium_months,
+        scheme_code=request.scheme_code,
+        scheme_name=request.scheme_name,
+        is_women=request.is_women_entrepreneur,
+        is_sc_st=request.is_sc_st,
+        is_rural=request.is_rural,
+        competitor_count=request.competitor_count,
+        custom_selling_price=request.custom_selling_price,
+        home_based=request.home_based,
+        language=request.language,
+    )
 
 
 @router.post("/feasibility", response_model=FeasibilityResponse)
 def get_feasibility_report(request: FeasibilityRequest):
     """
     Module 1 endpoint: hyper-local feasibility + SWOT, grounded in
-    Census demographics and live OSM competitor density.
-    Supports English, Hindi, Marathi, and Tamil.
+    Census demographics and live OSM competitor density, paired with
+    deterministic KVIC/PMFME/NABARD setup cost and break-even economics.
+    Supports English, Hindi, Chhattisgarhi, Marathi, and Tamil.
     """
     location = LocationInput(
         block_name=request.block_name, latitude=request.latitude,
@@ -77,11 +171,25 @@ def get_feasibility_report(request: FeasibilityRequest):
     except NotImplementedError as e:
         raise HTTPException(status_code=503, detail=f"LLM client not configured: {e}")
 
+    unit_econ = compute_unit_economics(
+        trade_category=request.trade_category,
+        project_cost=request.project_cost,
+        available_margin=request.available_margin,
+        is_women=request.is_women_entrepreneur,
+        is_sc_st=request.is_sc_st,
+        competitor_count=report.competitor_density.competitor_count,
+        custom_selling_price=request.custom_selling_price,
+        home_based=request.home_based,
+        language=request.language,
+    )
+
     return FeasibilityResponse(
         block_name=report.block_name,
         demographics=report.demographics,
         competitor_count=report.competitor_density.competitor_count,
         competitor_density_is_live=report.competitor_density.is_live,
+        competitor_data_source=report.competitor_density.data_source,
+        effective_radius_km=report.competitor_density.effective_radius_km,
         swot=report.swot,
         opportunity_analysis=report.opportunity_analysis,
         pricing_guidance=report.pricing_guidance,
@@ -95,9 +203,11 @@ def get_feasibility_report(request: FeasibilityRequest):
                 lon=c.lon,
                 name=c.name,
                 shop_type=c.shop_type,
+                distance_km=f"{c.distance_km:.2f}" if c.distance_km is not None else None,
             )
             for c in report.competitor_density.competitors
         ],
+        unit_economics=unit_econ,
     )
 
 
@@ -118,7 +228,9 @@ class FullReportRequest(BaseModel):
     is_greenfield: bool = True
     annual_family_income: float | None = None
     is_rural: bool = True
-    language: str = "hi"  # "en", "hi", "mr", "ta"
+    language: str = "hi"  # "en", "hi", "hne", "mr", "ta"
+    custom_selling_price: float | None = None
+    home_based: bool = False
 
     # Document readiness inputs — all optional.
     applicant_full_name: str | None = None
@@ -142,6 +254,7 @@ class FullReportResponse(BaseModel):
     routing_bypassed_log: list[dict]
     document_readiness: DocumentReadinessResponse | None
     rural_metrics: dict
+    unit_economics: dict | None = None
     audio_script: str
     language: str
 
@@ -166,11 +279,55 @@ def get_full_advisory_report(request: FullReportRequest):
     except NotImplementedError as e:
         raise HTTPException(status_code=503, detail=f"LLM client not configured: {e}")
 
+    # --- Engine 2 ---
+    applicant = Applicant(
+        available_margin=request.available_margin,
+        is_women_entrepreneur=request.is_women_entrepreneur,
+        is_sc_st=request.is_sc_st,
+        is_greenfield=request.is_greenfield,
+        annual_family_income=request.annual_family_income,
+        is_rural=request.is_rural,
+        trade_category=request.trade_category,
+        state="CG",
+    )
+    try:
+        scheme_offers = match_schemes(applicant, language=request.language)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=f"Scheme matching step failed: {e}")
+
+    best_scheme = scheme_offers[0]  # already ranked lowest APR / longest moratorium
+    best_schedule = generate_emi_schedule(
+        best_scheme,
+        trade_category=request.trade_category,
+        language=request.language,
+    )
+    best_emi_calc = best_schedule["rural_metrics"]
+
+    unit_econ = compute_unit_economics(
+        trade_category=request.trade_category,
+        project_cost=best_scheme.project_cost,
+        available_margin=request.available_margin,
+        monthly_emi=best_emi_calc.get("monthly_emi"),
+        loan_amount=best_scheme.loan_amount,
+        moratorium_months=best_scheme.moratorium_months,
+        scheme_code=best_scheme.scheme_code,
+        scheme_name=best_scheme.scheme_name,
+        is_women=request.is_women_entrepreneur,
+        is_sc_st=request.is_sc_st,
+        is_rural=request.is_rural,
+        competitor_count=feasibility_report.competitor_density.competitor_count,
+        custom_selling_price=request.custom_selling_price,
+        home_based=request.home_based,
+        language=request.language,
+    )
+
     feasibility_response = FeasibilityResponse(
         block_name=feasibility_report.block_name,
         demographics=feasibility_report.demographics,
         competitor_count=feasibility_report.competitor_density.competitor_count,
         competitor_density_is_live=feasibility_report.competitor_density.is_live,
+        competitor_data_source=feasibility_report.competitor_density.data_source,
+        effective_radius_km=feasibility_report.competitor_density.effective_radius_km,
         swot=feasibility_report.swot,
         opportunity_analysis=feasibility_report.opportunity_analysis,
         pricing_guidance=feasibility_report.pricing_guidance,
@@ -184,33 +341,11 @@ def get_full_advisory_report(request: FullReportRequest):
                 lon=c.lon,
                 name=c.name,
                 shop_type=c.shop_type,
+                distance_km=f"{c.distance_km:.2f}" if c.distance_km is not None else None,
             )
             for c in feasibility_report.competitor_density.competitors
         ],
-    )
-
-    # --- Engine 2 ---
-    applicant = Applicant(
-        available_margin=request.available_margin,
-        is_women_entrepreneur=request.is_women_entrepreneur,
-        is_sc_st=request.is_sc_st,
-        is_greenfield=request.is_greenfield,
-        annual_family_income=request.annual_family_income,
-        is_rural=request.is_rural,
-        trade_category=request.trade_category,
-        state="CG",
-    )
-    try:
-        scheme_offers = match_schemes(applicant)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=f"Scheme matching step failed: {e}")
-
-    best_scheme = scheme_offers[0]  # already ranked lowest APR / longest moratorium
-    best_emi_calc = enrich_rural_emi_metrics(
-        quarterly_emi=(best_scheme.loan_amount * (best_scheme.effective_interest_rate / 4) * (1 + best_scheme.effective_interest_rate / 4)**(best_scheme.tenure_years*4 - round(best_scheme.moratorium_months/3))) / (((1 + best_scheme.effective_interest_rate / 4)**(best_scheme.tenure_years*4 - round(best_scheme.moratorium_months/3))) - 1),
-        moratorium_months=best_scheme.moratorium_months,
-        trade_category=request.trade_category,
-        language=request.language,
+        unit_economics=unit_econ,
     )
 
     # --- Engine 3 ---
@@ -284,20 +419,32 @@ def get_full_advisory_report(request: FullReportRequest):
             "loan_amount": best_scheme.loan_amount, "tenure_years": best_scheme.tenure_years,
             "project_cost": best_scheme.project_cost, "margin_required": best_scheme.margin_required,
             "moratorium_months": best_scheme.moratorium_months,
+            "is_affirmative_scheme": best_scheme.is_affirmative_scheme,
             "rebates_applied": best_scheme.rebates_applied,
             "subsidy_text": best_scheme.subsidy_text,
             "portal_link": best_scheme.portal_link,
+            "official_source": best_scheme.official_source,
+            "eligibility_criteria": best_scheme.eligibility_criteria,
+            "required_documents": best_scheme.required_documents,
         },
         all_matched_schemes=[
             {"scheme_code": o.scheme_code, "scheme_name": o.scheme_name,
              "effective_interest_rate": o.effective_interest_rate, "loan_amount": o.loan_amount,
-             "subsidy_text": o.subsidy_text}
+             "project_cost": o.project_cost, "margin_required": o.margin_required,
+             "tenure_years": o.tenure_years, "moratorium_months": o.moratorium_months,
+             "is_affirmative_scheme": o.is_affirmative_scheme,
+             "rebates_applied": o.rebates_applied,
+             "subsidy_text": o.subsidy_text, "portal_link": o.portal_link,
+             "official_source": o.official_source,
+             "eligibility_criteria": o.eligibility_criteria,
+             "required_documents": o.required_documents}
             for o in scheme_offers
         ],
         routed_partner=routed_partner,
         routing_bypassed_log=routing_result.bypassed_branches_audit,
         document_readiness=document_readiness_response,
         rural_metrics=best_emi_calc,
+        unit_economics=unit_econ,
         audio_script=feasibility_report.audio_script,
         language=request.language,
     )

@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/voice", tags=["voice"])
 
 class TTSRequest(BaseModel):
     text: str = Field(..., description="Text content to synthesize into speech")
-    language: str = Field("hi", description="ISO language code ('hi', 'mr', 'ta', 'en')")
+    language: str = Field("hi", description="ISO language code ('hi', 'hne', 'mr', 'ta', 'en')")
     gender: str = Field("female", description="Preferred speaker gender ('female' or 'male')")
 
 
@@ -34,7 +34,7 @@ def get_voice_status():
     configured = is_bhashini_configured()
     return {
         "bhashini_configured": configured,
-        "supported_languages": ["hi", "mr", "ta", "en"],
+        "supported_languages": ["hi", "hne", "mr", "ta", "en"],
         "provider": "MeitY Bhashini" if configured else "Browser Web Speech API Fallback",
     }
 
@@ -75,7 +75,7 @@ def text_to_speech(req: TTSRequest):
 
 class TranscribeRequest(BaseModel):
     audio_base64: str = Field(..., description="Base64-encoded WAV audio")
-    language: str = Field("hi", description="ISO language code ('hi', 'mr', 'ta', 'en')")
+    language: str = Field("hi", description="ISO language code ('hi', 'hne', 'mr', 'ta', 'en')")
     sampling_rate: int = 16000
 
 
@@ -139,17 +139,18 @@ def parse_voice_intent(req: ParseIntentRequest):
     field_list = "\n".join(f'- "{name}": {desc}' for name, desc in req.fields.items())
     system_prompt = (
         "You extract structured form values from a spoken transcript in an "
-        "Indian regional language (Hindi, Marathi, Tamil, English, or Hinglish).\n"
+        "Indian regional language (Hindi, Chhattisgarhi 'hne', Marathi, Tamil, English, or Hinglish).\n"
         "Respond ONLY with a single JSON object whose keys are exactly the requested field names.\n"
         "CRITICAL EXTRACTION RULES:\n"
         "1. Indian Numbers: Convert verbal Indian number words into plain integer numbers:\n"
-        "   - '2 लाख' / '2 lakh' / '2 lac' -> 200000\n"
-        "   - '50 हजार' / '50 hazar' / '50 thousand' / '50k' -> 50000\n"
-        "   - '1.5 लाख' / 'dedh lakh' -> 150000\n"
+        "   - '2 लाख' / 'दुई लाख' / '2 lakh' / '2 lac' -> 200000\n"
+        "   - '50 हजार' / 'पचास हजार' / '50 hazar' / '50 thousand' / '50k' -> 50000\n"
+        "   - '1.5 लाख' / 'डेढ़ लाख' / 'dedh lakh' -> 150000\n"
         "   - Return plain numbers only, no commas or currency symbols (e.g. 50000, not '50,000' or '₹50,000').\n"
         "2. Booleans: Return true or false as JSON booleans (not strings) if mentioned; use null if unmentioned or ambiguous.\n"
-        "3. Enums: Map spoken words to the closest allowed key specified in the field description (e.g. 'सिलाई' / 'sewing' / 'boutique' -> 'tailor'; 'दूध' / 'dairy' -> 'dairy'; 'दुकान' / 'किराना' -> 'retail').\n"
-        "4. Names: Extract clean person names without honorifics like 'श्री', 'श्रीमती', 'Mr.', 'Mrs.', 'Ji' (e.g. 'मेरा नाम मिलन है' -> 'Milan').\n"
+        "   - Recognize Chhattisgarhi phrasing such as 'मोर', 'हमर', 'महतारी/माई/महिला/दीदी/बहिनी' (is_women=true), 'नवा काम/नवा दुकान/नवा धंधा' (is_greenfield=true), 'गांव/देहात' (is_rural=true).\n"
+        "3. Enums: Map spoken words to the closest allowed key specified in the field description (e.g. 'सिलाई/दरजी/कपड़ा सीना' -> 'tailor'; 'दूध/गाय-भैंस/डेयरी' -> 'dairy'; 'दुकान/किराना/राशन' -> 'retail'; 'साग-भाजी/सब्जी' -> 'vegetable_vendor').\n"
+        "4. Names: Extract clean person names without honorifics like 'श्री', 'श्रीमती', 'Mr.', 'Mrs.', 'Ji', 'दादा', 'दीदी' (e.g. 'मेरा नाम मिलन है' or 'मोर नाव मिलन हे' -> 'Milan').\n"
         "5. Unmentioned Fields: Return null for any field that is not stated or implied in the transcript. Never guess or hallucinate."
     )
     user_prompt = f"Transcript ({req.language}): \"{req.transcript}\"\n\nExtract these fields:\n{field_list}"

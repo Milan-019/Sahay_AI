@@ -15,6 +15,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional, Callable
 
+try:
+    from .scheme_metadata import get_official_scheme_metadata
+except ImportError:
+    from engine.scheme_metadata import get_official_scheme_metadata
+
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -270,6 +275,9 @@ class SchemeOffer:
     rebates_applied: list = field(default_factory=list)
     subsidy_text: Optional[str] = None
     portal_link: Optional[str] = None
+    official_source: Optional[str] = None
+    eligibility_criteria: list = field(default_factory=list)
+    required_documents: list = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -287,7 +295,204 @@ def _select_general_tier(project_cost: float) -> SchemeTier:
     )
 
 
-def _general_tier_offer(applicant: Applicant, project_cost: float, loan_amount: float) -> SchemeOffer:
+SCHEME_I18N: dict[str, dict[str, dict[str, str]]] = {
+    "NSFDC_MAHILA_SAMRIDHI": {
+        "en": {
+            "name": "NSFDC — Mahila Samridhi Yojana",
+            "subsidy_text": "Special concessional 4.0% interest rate (MoSJE subsidy)",
+        },
+        "hi": {
+            "name": "NSFDC — महिला समृद्धि योजना (Mahila Samridhi Yojana)",
+            "subsidy_text": "विशेष रियायती 4.0% ब्याज दर (MoSJE अनुदान)",
+        },
+        "mr": {
+            "name": "NSFDC — महिला समृद्धी योजना (Mahila Samridhi)",
+            "subsidy_text": "विशेष सवलतीचा 4.0% व्याजदर (MoSJE अनुदान)",
+        },
+        "ta": {
+            "name": "NSFDC — மகிளா சம்ரித்தி திட்டம் (Mahila Samridhi)",
+            "subsidy_text": "சிறப்பு சலுகை 4.0% வட்டி விகிதம் (MoSJE மானியம்)",
+        },
+    },
+    "CG_UDYAM_KRANTI": {
+        "en": {
+            "name": "Chhattisgarh Udyam Kranti Yojana (CG Udyam Kranti)",
+            "subsidy_text": "Up to 50% government subsidy & interest subvention (DTIC/DIC)",
+        },
+        "hi": {
+            "name": "छत्तीसगढ़ उद्यम क्रांति योजना (CG Udyam Kranti)",
+            "subsidy_text": "50% तक सरकारी अनुदान एवं ब्याज उपादान (DTIC/DIC)",
+        },
+        "mr": {
+            "name": "छत्तीसगढ उद्यम क्रांती योजना (CG Udyam Kranti)",
+            "subsidy_text": "50% पर्यंत शासकीय अनुदान व व्याज सवलत (DTIC/DIC)",
+        },
+        "ta": {
+            "name": "சத்தீஸ்கர் உத்யம் கிராந்தி திட்டம் (CG Udyam Kranti)",
+            "subsidy_text": "50% வரை அரசு மானியம் & வட்டி சலுகை (DTIC/DIC)",
+        },
+    },
+    "CG_MMYSY": {
+        "en": {
+            "name": "Mukhyamantri Yuva Swarojgar Yojana (CG MMYSY)",
+            "subsidy_text": "8% interest subsidy (up to ₹75,000/yr) + State credit guarantee",
+        },
+        "hi": {
+            "name": "मुख्यमंत्री युवा स्वरोजगार योजना (MMYSY छत्तीसगढ़)",
+            "subsidy_text": "8% ब्याज अनुदान (वार्षिक ₹75,000 तक) + राज्य ऋण गारंटी",
+        },
+        "mr": {
+            "name": "मुख्यमंत्री युवा स्वयंरोजगार योजना (MMYSY छत्तीसगढ)",
+            "subsidy_text": "8% व्याज अनुदान (वार्षिक ₹75,000 पर्यंत) + राज्य कर्ज हमी",
+        },
+        "ta": {
+            "name": "முதலமைச்சர் இளைஞர் சுயதொழில் திட்டம் (CG MMYSY)",
+            "subsidy_text": "8% வட்டி மானியம் (ஆண்டுக்கு ₹75,000 வரை) + மாநில கடன் உத்தரவாதம்",
+        },
+    },
+    "PM_VISHWAKARMA": {
+        "en": {
+            "name": "PM Vishwakarma Scheme",
+            "subsidy_text": "5% concessional interest (8% central subvention) + ₹15,000 toolkit voucher",
+        },
+        "hi": {
+            "name": "पीएम विश्वकर्मा योजना (PM Vishwakarma)",
+            "subsidy_text": "5% रियायती ब्याज दर (8% केंद्र उपदान) + ₹15,000 टूलकिट वाउचर",
+        },
+        "mr": {
+            "name": "पीएम विश्वकर्मा योजना (PM Vishwakarma)",
+            "subsidy_text": "5% सवलतीचा व्याजदर (8% केंद्र अनुदान) + ₹15,000 टूलकिट व्हाउचर",
+        },
+        "ta": {
+            "name": "பிரதமர் விஸ்வகர்மா திட்டம் (PM Vishwakarma)",
+            "subsidy_text": "5% சலுகை வட்டி விகிதம் (8% மத்திய மானியம்) + ₹15,000 கருவிப் பெட்டி",
+        },
+    },
+    "PM_SVANIDHI": {
+        "en": {
+            "name": "PM SVANidhi Scheme (Micro-Credit for Vendors)",
+            "subsidy_text": "7% interest subsidy + ₹1,200/yr digital transaction cashback",
+        },
+        "hi": {
+            "name": "पीएम स्वनिधि योजना (PM SVANidhi)",
+            "subsidy_text": "7% ब्याज सब्सिडी + ₹1,200/वर्ष डिजिटल लेनदेन कैशबैक",
+        },
+        "mr": {
+            "name": "पीएम स्वनिधी योजना (PM SVANidhi)",
+            "subsidy_text": "7% व्याज अनुदान + ₹1,200/वर्ष डिजिटल व्यवहार कॅशबॅक",
+        },
+        "ta": {
+            "name": "பிரதமர் ஸ்வநிதி திட்டம் (PM SVANidhi)",
+            "subsidy_text": "7% வட்டி மானியம் + ₹1,200/ஆண்டு டிஜிட்டல் கேஷ்பேக்",
+        },
+    },
+    "PMMY_MAHILA_UDYAMI": {
+        "en": {
+            "name": "Pradhan Mantri Mudra Yojana (PMMY MUDRA)",
+            "subsidy_text": "Shishu / Kishore / Tarun Tier • Zero Collateral (CGTMSE)",
+        },
+        "hi": {
+            "name": "प्रधानमंत्री मुद्रा योजना (PMMY MUDRA)",
+            "subsidy_text": "शिशु/किशोर/तरुण श्रेणी • शून्य बैंक गारंटी (CGTMSE)",
+        },
+        "mr": {
+            "name": "पंतप्रधान मुद्रा योजना (PMMY MUDRA)",
+            "subsidy_text": "शिशु / किशोर / तरुण श्रेणी • विनातारण कर्ज (CGTMSE)",
+        },
+        "ta": {
+            "name": "பிரதமர் முத்ரா திட்டம் (PMMY MUDRA)",
+            "subsidy_text": "சிசு / கிஷோர் / தருண் பிரிவு • பிணையில்லா கடன் (CGTMSE)",
+        },
+    },
+    "STAND_UP_INDIA_WOMEN": {
+        "en": {
+            "name": "Stand-Up India Scheme",
+            "subsidy_text": "Women & SC/ST Entrepreneur Priority • Greenfield Unit",
+        },
+        "hi": {
+            "name": "स्टैंड-अप इंडिया (Stand-Up India)",
+            "subsidy_text": "महिला व SC/ST उद्यमी प्राथमिकता • नवीन इकाई (Greenfield)",
+        },
+        "mr": {
+            "name": "स्टँड-अप इंडिया योजना (Stand-Up India)",
+            "subsidy_text": "महिला व SC/ST उद्योजक प्राधान्य • नवीन उद्योग (Greenfield)",
+        },
+        "ta": {
+            "name": "ஸ்டாண்ட்-அப் இந்தியா திட்டம் (Stand-Up India)",
+            "subsidy_text": "பெண்கள் மற்றும் SC/ST தொழில்முனைவோர் முன்னுரிமை • புதிய தொழில்",
+        },
+    },
+    "PMEGP": {
+        "en": {
+            "name": "Prime Minister's Employment Generation Programme (PMEGP)",
+            "subsidy_text": "Up to 35% rural capital margin subsidy (KVIC/DIC)",
+        },
+        "hi": {
+            "name": "प्रधानमंत्री रोजगार सृजन कार्यक्रम (PMEGP)",
+            "subsidy_text": "ग्रामीण क्षेत्र में 35% तक पूंजीगत मार्जिन अनुदान (KVIC/DIC)",
+        },
+        "mr": {
+            "name": "पंतप्रधान रोजगार निर्मिती कार्यक्रम (PMEGP)",
+            "subsidy_text": "ग्रामीण भागात 35% पर्यंत भांडवली मार्जिन अनुदान (KVIC/DIC)",
+        },
+        "ta": {
+            "name": "பிரதமர் வேலைவாய்ப்பு உருவாக்கும் திட்டம் (PMEGP)",
+            "subsidy_text": "கிராமப்புறத்தில் 35% வரை மூலதன மானியம் (KVIC/DIC)",
+        },
+    },
+    "MICRO_FINANCE": {
+        "en": {
+            "name": "Micro Finance Scheme",
+            "subsidy_text": "Institutional micro-credit • 3-year repayment tenure",
+        },
+        "hi": {
+            "name": "सूक्ष्म वित्त ऋण योजना (Micro Finance Scheme)",
+            "subsidy_text": "संस्थागत सूक्ष्म ऋण • 3 वर्ष चुकौती अवधि",
+        },
+        "mr": {
+            "name": "सूक्ष्म वित्त कर्ज योजना (Micro Finance Scheme)",
+            "subsidy_text": "संस्थात्मक सूक्ष्म कर्ज • 3 वर्षे परतफेड कालावधी",
+        },
+        "ta": {
+            "name": "நுண் நிதி கடன் திட்டம் (Micro Finance Scheme)",
+            "subsidy_text": "நிறுவன நுண் கடன் • 3 ஆண்டுகள் திருப்பிச் செலுத்தும் காலம்",
+        },
+    },
+    "TERM_LOAN": {
+        "en": {
+            "name": "Term Loan Scheme",
+            "subsidy_text": "Institutional term loan • 7-year repayment tenure",
+        },
+        "hi": {
+            "name": "मियादी ऋण योजना (Term Loan Scheme)",
+            "subsidy_text": "संस्थागत मियादी ऋण • 7 वर्ष चुकौती अवधि",
+        },
+        "mr": {
+            "name": "मुदत कर्ज योजना (Term Loan Scheme)",
+            "subsidy_text": "संस्थात्मक मुदत कर्ज • 7 वर्षे परतफेड कालावधी",
+        },
+        "ta": {
+            "name": "காலக் கடன் திட்டம் (Term Loan Scheme)",
+            "subsidy_text": "நிறுவன காலக் கடன் • 7 ஆண்டுகள் திருப்பிச் செலுத்தும் காலம்",
+        },
+    },
+}
+
+
+def _localized_scheme_text(code: str, fallback_name: str, fallback_subsidy: Optional[str], language: str = "hi") -> tuple[str, Optional[str]]:
+    lang_code = (language or "hi").lower()
+    entry = SCHEME_I18N.get(code, {})
+    localized = entry.get(lang_code)
+    if not localized and lang_code == "hne":
+        localized = entry.get("hi")
+    if not localized:
+        localized = entry.get("en")
+    if localized:
+        return localized.get("name", fallback_name), localized.get("subsidy_text", fallback_subsidy)
+    return fallback_name, fallback_subsidy
+
+
+def _general_tier_offer(applicant: Applicant, project_cost: float, loan_amount: float, language: str = "hi") -> SchemeOffer:
     tier = _select_general_tier(project_cost)
 
     if tier == SchemeTier.MICRO_FINANCE:
@@ -305,6 +510,8 @@ def _general_tier_offer(applicant: Applicant, project_cost: float, loan_amount: 
         tier_name = "Term Loan Scheme"
         subsidy_text = "संस्थागत मियादी ऋण • 7 वर्ष चुकौती अवधि"
 
+    tier_name, subsidy_text = _localized_scheme_text(tier.value, tier_name, subsidy_text, language)
+
     # Stack demographic subventions on the base rate down to the floor.
     rebate_bps = 0
     rebates_applied = []
@@ -316,6 +523,7 @@ def _general_tier_offer(applicant: Applicant, project_cost: float, loan_amount: 
         rebates_applied.append("sc_st_concession_50bps")
 
     effective_rate = max(INTEREST_RATE_FLOOR, base_rate - rebate_bps / 10_000)
+    official_meta = get_official_scheme_metadata(tier.value, language)
 
     return SchemeOffer(
         scheme_code=tier.value,
@@ -329,11 +537,16 @@ def _general_tier_offer(applicant: Applicant, project_cost: float, loan_amount: 
         is_affirmative_scheme=False,
         rebates_applied=rebates_applied,
         subsidy_text=subsidy_text,
+        portal_link=official_meta.get("portal_link"),
+        official_source=official_meta.get("official_source"),
+        eligibility_criteria=official_meta.get("eligibility_criteria", []),
+        required_documents=official_meta.get("required_documents", []),
     )
 
 
 def _affirmative_offer(scheme: AffirmativeScheme, applicant: Applicant,
-                       project_cost: float, loan_amount: float) -> SchemeOffer:
+                       project_cost: float, loan_amount: float,
+                       language: str = "hi") -> SchemeOffer:
     # Compute scheme-specific rate & rebate stack
     effective_rate = scheme.interest_rate
     rebates = [f"designated_scheme_{scheme.code.lower()}"]
@@ -375,9 +588,14 @@ def _affirmative_offer(scheme: AffirmativeScheme, applicant: Applicant,
     elif scheme.code == "CG_UDYAM_KRANTI":
         rebates.append("udyam_kranti_capital_assistance_50pct")
 
+    localized_name, localized_subsidy = _localized_scheme_text(
+        scheme.code, scheme.name, scheme.subsidy_text, language
+    )
+    official_meta = get_official_scheme_metadata(scheme.code, language)
+
     return SchemeOffer(
         scheme_code=scheme.code,
-        scheme_name=scheme.name,
+        scheme_name=localized_name,
         project_cost=project_cost,
         loan_amount=loan_amount,
         margin_required=applicant.available_margin,
@@ -386,8 +604,11 @@ def _affirmative_offer(scheme: AffirmativeScheme, applicant: Applicant,
         moratorium_months=scheme.moratorium_months,
         is_affirmative_scheme=True,
         rebates_applied=rebates,
-        subsidy_text=scheme.subsidy_text,
-        portal_link=scheme.portal_link,
+        subsidy_text=localized_subsidy,
+        portal_link=scheme.portal_link or official_meta.get("portal_link"),
+        official_source=official_meta.get("official_source"),
+        eligibility_criteria=official_meta.get("eligibility_criteria", []),
+        required_documents=official_meta.get("required_documents", []),
     )
 
 
@@ -425,7 +646,7 @@ def resolve_scheme_code(code: str) -> str:
     return SCHEME_ALIASES.get(cleaned, cleaned)
 
 
-def get_scheme_offer_by_code(scheme_code: str, applicant: Applicant) -> Optional[SchemeOffer]:
+def get_scheme_offer_by_code(scheme_code: str, applicant: Applicant, language: str = "hi") -> Optional[SchemeOffer]:
     canonical = resolve_scheme_code(scheme_code)
     project_cost = applicant.available_margin / MARGIN_RATE
     loan_amount = project_cost * (1 - MARGIN_RATE)
@@ -434,18 +655,18 @@ def get_scheme_offer_by_code(scheme_code: str, applicant: Applicant) -> Optional
         if scheme.code == canonical:
             if not scheme.eligible_fn(applicant, loan_amount):
                 return None
-            return _affirmative_offer(scheme, applicant, project_cost, loan_amount)
+            return _affirmative_offer(scheme, applicant, project_cost, loan_amount, language=language)
 
     if canonical in (SchemeTier.MICRO_FINANCE.value, SchemeTier.TERM_LOAN.value):
         actual_tier = _select_general_tier(project_cost)
         if actual_tier.value != canonical:
             return None
-        return _general_tier_offer(applicant, project_cost, loan_amount)
+        return _general_tier_offer(applicant, project_cost, loan_amount, language=language)
 
     return None
 
 
-def match_schemes(applicant: Applicant) -> list[SchemeOffer]:
+def match_schemes(applicant: Applicant, language: str = "hi") -> list[SchemeOffer]:
     """
     Evaluates applicant against all affirmative & designated schemes
     plus general baseline tiers, returning offers ranked by lowest APR.
@@ -457,9 +678,9 @@ def match_schemes(applicant: Applicant) -> list[SchemeOffer]:
 
     for scheme in AFFIRMATIVE_SCHEMES:
         if scheme.eligible_fn(applicant, loan_amount):
-            offers.append(_affirmative_offer(scheme, applicant, project_cost, loan_amount))
+            offers.append(_affirmative_offer(scheme, applicant, project_cost, loan_amount, language=language))
 
-    offers.append(_general_tier_offer(applicant, project_cost, loan_amount))
+    offers.append(_general_tier_offer(applicant, project_cost, loan_amount, language=language))
 
     # Rank by lowest effective APR, then longest moratorium, then affirmative priority
     offers.sort(key=lambda o: (o.effective_interest_rate, -o.moratorium_months, not o.is_affirmative_scheme))
@@ -475,6 +696,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 80,
         "en": "custom garments tailored",
         "hi": "सूट सिलने की कमाई",
+        "hne": "सूट सिलाई के कमाई",
         "mr": "ड्रेस शिवण्याची कमाई",
         "ta": "துணி தைக்கும் வருமானம்",
     },
@@ -482,6 +704,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 60,
         "en": "litres of milk sold",
         "hi": "लीटर दूध की बिक्री",
+        "hne": "लीटर गोरस (दूध) बेचे के कमाई",
         "mr": "लिटर दुधाची विक्री",
         "ta": "லிட்டர் பால் விற்பனை",
     },
@@ -489,6 +712,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 200,
         "en": "grocery checkout baskets",
         "hi": "किराना बिक्री टोकरी",
+        "hne": "किराना सामान के बिक्री",
         "mr": "किराणा मालाची विक्री",
         "ta": "மளிகைப் பொருட்கள் விற்பனை",
     },
@@ -496,6 +720,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 50,
         "en": "kg fresh vegetables sold",
         "hi": "किलो ताजी सब्जी बिक्री",
+        "hne": "किलो ताजा साग-भाजी बिक्री",
         "mr": "किलो भाजीपाला विक्री",
         "ta": "கிலோ காய்கறி விற்பனை",
     },
@@ -503,6 +728,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 150,
         "en": "client grooming services",
         "hi": "श्रृंगार सेवा सत्र",
+        "hne": "सिंगार सेवा काम",
         "mr": "ब्यूटी पार्लर सेवा",
         "ta": "அழகு நிலைய சேவை",
     },
@@ -510,6 +736,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 250,
         "en": "device diagnostics & repairs",
         "hi": "उपकरण मरम्मत कार्य",
+        "hne": "मोबाइल अउ मशीन सुधार काम",
         "mr": "उपकरण दुरुस्ती",
         "ta": "சாதன பழுதுபார்ப்பு",
     },
@@ -517,6 +744,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 400,
         "en": "metal fabrication jobs",
         "hi": "वेल्डिंग / गेट निर्माण कार्य",
+        "hne": "वेल्डिंग अउ लोहा काम",
         "mr": "वेल्डिंग काम",
         "ta": "வெல்டிங் வேலை",
     },
@@ -524,6 +752,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 350,
         "en": "wood furniture craft pieces",
         "hi": "काष्ठकला / फर्नीचर निर्माण",
+        "hne": "बढ़ई अउ लकड़ी के समान",
         "mr": "सुतारकाम / फर्निचर",
         "ta": "தச்சு வேலை பொருட்கள்",
     },
@@ -531,6 +760,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 220,
         "en": "handloom cloth weaves",
         "hi": "हथकरघा वस्त्र थान",
+        "hne": "करघा कपड़ा बुनाई",
         "mr": "हातमाग कापड विणकाम",
         "ta": "கைத்தறி துணி நெசவு",
     },
@@ -538,6 +768,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 100,
         "en": "kg processed spice/flour packages",
         "hi": "किलो मसाला व आटा पैकेट",
+        "hne": "किलो मसाला अउ आटा पैकेट",
         "mr": "किलो प्रक्रिया केलेले पीठ/मसाले",
         "ta": "கிலோ பதப்படுத்தப்பட்ட உணவு",
     },
@@ -545,6 +776,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 180,
         "en": "broiler / egg batches sold",
         "hi": "मुर्गी / अंडा बिक्री बैच",
+        "hne": "कुक्कुट अउ अंडा बिक्री",
         "mr": "कुक्कुटपालन / अंडी बॅच",
         "ta": "கோழி / முட்டை விற்பனை",
     },
@@ -552,6 +784,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 120,
         "en": "artisan bamboo/terracotta pieces",
         "hi": "हस्तशिल्प / मिट्टी कलाकृतियां",
+        "hne": "बाँस अउ माटी के कलाकारी",
         "mr": "हस्तकला वस्तू",
         "ta": "கைவினைப் பொருட்கள்",
     },
@@ -559,6 +792,7 @@ TRADE_EARNING_BENCHMARKS = {
         "unit_price": 40,
         "en": "incense craft bundle packs",
         "hi": "अगरबत्ती पैकेट विक्रय",
+        "hne": "अगरबत्ती पैकेट बिक्री",
         "mr": "अगरबत्ती पॅकेट विक्री",
         "ta": "அகர்பத்தி பாக்கெட்டுகள்",
     },
@@ -571,19 +805,32 @@ def enrich_rural_emi_metrics(
     trade_category: str = "tailor",
     language: str = "hi",
 ) -> dict:
+    from engine.unit_economics import resolve_trade_profile
+
     monthly_emi = round(quarterly_emi / 3, 2)
     daily_cost = round(monthly_emi / 30, 2)
 
     benchmark = TRADE_EARNING_BENCHMARKS.get(
         trade_category, TRADE_EARNING_BENCHMARKS["tailor"]
     )
+    _, profile = resolve_trade_profile(trade_category)
+    pricing = profile["pricing"]
+    rec_price = float(pricing["recommended"])
+    var_cost = float(pricing["variable_cost"])
+    contribution_margin = max(1.0, rec_price - var_cost)
+
     unit_price = benchmark["unit_price"]
     trade_unit_text = benchmark.get(language, benchmark["hi"])
-    units_needed = max(1, round(daily_cost / unit_price))
+    # Use net contribution margin per unit so EMI threshold reflects actual cash earnings,
+    # not gross turnover (preserves floor of 1 unit/day).
+    units_needed = max(1, round(daily_cost / contribution_margin))
 
     if language == "en":
         analogy = f"Covering this EMI requires earning from ~{units_needed} {trade_unit_text} per day."
         moratorium_msg = f"Zero principal repayment during initial {moratorium_months} months grace period."
+    elif language == "hne":
+        analogy = f"ए किश्त पटाए बर रोज लगभग {units_needed} {trade_unit_text} काफी होही।"
+        moratorium_msg = f"सुरु के {moratorium_months} महीना मूलधन पटाए के कोनो जरूरत नई हे (छूट अवधि)।"
     elif language == "mr":
         analogy = f"हा हप्ता भरण्यासाठी दररोज सुमारे {units_needed} {trade_unit_text} इतकी कमाई पुरेशी आहे."
         moratorium_msg = f"सुरुवातीच्या {moratorium_months} महिन्यांत कोणतीही मुद्दल परतफेड करण्याची गरज नाही."
@@ -598,6 +845,9 @@ def enrich_rural_emi_metrics(
         "monthly_emi": monthly_emi,
         "daily_cost": daily_cost,
         "units_needed": units_needed,
+        "gross_unit_price": rec_price,
+        "variable_cost_per_unit": var_cost,
+        "contribution_margin_per_unit": contribution_margin,
         "unit_description": trade_unit_text,
         "daily_analogy": analogy,
         "moratorium_benefit": moratorium_msg,
