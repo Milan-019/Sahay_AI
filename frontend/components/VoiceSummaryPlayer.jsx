@@ -5,12 +5,13 @@ import { getSharedAudio, unlockAudio, splitIntoChunks } from "../lib/voiceAudio"
 
 const L = {
   hi: { loading: "तैयार हो रहा है...", stop: "आवाज़ बंद करें", listen: "सुनिए (Audio Summary)", tap: "नतीजा सुनने के लिए दबाएँ", speaking: "नतीजा सुनाया जा रहा है", bhashini: "भाषिणी (Bhashini) प्रामाणिक भारतीय आवाज़", sub: "ग्रामीण बहनों एवं उद्यमियों के लिए सरल आवाज़ संदेश" },
+  hne: { loading: "तैयार होत हे...", stop: "आवाज़ बंद करव", listen: "सुनव (छत्तीसगढ़ी आवाज़)", tap: "नतीजा सुने बर दबाओ", speaking: "नतीजा सुनावत हे", bhashini: "भाषिणी (Bhashini) छत्तीसगढ़ी अउ भारतीय आवाज़", sub: "गाँव के संगवारी अउ उद्यमी मन बर सरल आवाज़ संदेश" },
   mr: { loading: "लोड होत आहे...", stop: "ऑडिओ थांबवा", listen: "ऐका (ऑडिओ)", tap: "निकाल ऐकण्यासाठी दाबा", speaking: "निकाल ऐकवला जात आहे", bhashini: "भाषिणी (Bhashini) मूळ भारतीय आवाज", sub: "ग्रामीण उद्योजकांसाठी सोपा ऑडिओ संदेश" },
   ta: { loading: "ஏற்றுகிறது...", stop: "நிறுத்து", listen: "கேளுங்கள் (ஆடியோ)", tap: "முடிவைக் கேட்க தொடவும்", speaking: "முடிவு வாசிக்கப்படுகிறது", bhashini: "பாஷினி (Bhashini) இந்திய குரல்", sub: "கிராமப்புற தொழில்முனைவோருக்கான குரல் செய்தி" },
   en: { loading: "Loading...", stop: "Stop Audio", listen: "Listen (Voice Summary)", tap: "Tap to hear your result", speaking: "Reading your result aloud", bhashini: "Bhashini Indic AI Voice", sub: "Conversational voice guidance" },
 };
 
-const BROWSER_LANG = { hi: "hi-IN", mr: "mr-IN", ta: "ta-IN", en: "en-IN" };
+const BROWSER_LANG = { hi: "hi-IN", hne: "hi-IN", mr: "mr-IN", ta: "ta-IN", en: "en-IN" };
 
 /**
  * Speaks `text` aloud in short chunks: chunk N+1 is fetched from the TTS
@@ -103,8 +104,9 @@ export default function VoiceSummaryPlayer({ text, language = "hi", title = "", 
       window.speechSynthesis.cancel();
       window.speechSynthesis.resume();
       const target = BROWSER_LANG[lang] || "hi-IN";
+      const prefix = lang === "hne" ? "hi" : lang;
       const voices = window.speechSynthesis.getVoices();
-      const voice = voices.find((v) => v.lang === target) || voices.find((v) => v.lang.toLowerCase().startsWith(lang));
+      const voice = voices.find((v) => v.lang === target) || voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
       chunkList.forEach((c, idx) => {
         const u = new SpeechSynthesisUtterance(c);
         u.lang = target;

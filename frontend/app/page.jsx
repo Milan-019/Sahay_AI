@@ -5,8 +5,30 @@ import Link from "next/link";
 import { translations } from "../locales/translations";
 import Navbar from "../components/Navbar";
 import { LeftLotus, RightLotus } from "../components/LotusAccents";
+import DataSourcesCard from "../components/DataSourcesCard";
 
 const BANNER_SLIDES = [
+  {
+    id: "cg_udyam_kranti",
+    src: "/cg.png",
+    alt: "Chhattisgarh Udyam Kranti Yojana - Atmanirbhar Yuva, Sashakt Chhattisgarh",
+    tabName: { hi: "उद्यम क्रांति", hne: "उद्यम क्रांति", en: "CG Udyam Kranti" },
+    title: { hi: "छत्तीसगढ़ उद्यम क्रांति योजना (CG Udyam Kranti)", hne: "छत्तीसगढ़ उद्यम क्रांति योजना (CG Udyam Kranti)", en: "Chhattisgarh Udyam Kranti Yojana" },
+    subtitle: {
+      hi: "छत्तीसगढ़ के शिक्षित युवा उद्यमियों (18–45 वर्ष) हेतु नया व्यवसाय शुरू करने पर 50% तक अनुदान एवं ब्याज सब्सिडी सहायता।",
+      hne: "छत्तीसगढ़ के पढ़े-लिखे युवा उद्यमी मन (18–45 बछर) बर नवा बेपार सुरू करे म 50% तक सब्सिडी अउ ब्याज छूट सहायता।",
+      en: "Up to 50% capital subsidy and interest subvention via DTIC/DIC for Chhattisgarh youth (18–45 yrs) starting new micro-enterprises."
+    },
+    badgeLeft: { hi: "50% तक अनुदान • छत्तीसगढ़ उद्यम क्रांति", hne: "50% तक छूट • छत्तीसगढ़ उद्यम क्रांति", en: "Up to 50% Subsidy • CG Udyam Kranti" },
+    badgeRight: { hi: "आयु 18–45 वर्ष // DTIC / DIC सहायता", hne: "उमर 18–45 बछर // DTIC / DIC सहायता", en: "Age 18–45 Yrs // DTIC / DIC Support" },
+    features: [
+      { icon: "savings", label: { hi: "50% तक अनुदान एवं ब्याज छूट", hne: "50% तक सब्सिडी अउ ब्याज छूट", en: "Up to 50% Subsidy & Subvention" } },
+      { icon: "person", label: { hi: "आयु 18–45 वर्ष • 8वीं+ पास", hne: "उमर 18–45 बछर • 8वीं+ पास", en: "Age 18–45 Yrs • 8th+ Pass" } },
+      { icon: "location_on", label: { hi: "छत्तीसगढ़ मूल निवासी अनिवार्य", hne: "छत्तीसगढ़ के मूल निवासी बर", en: "Chhattisgarh Domicile Required" } },
+      { icon: "verified", label: { hi: "DTIC / DIC समर्थित योजना", hne: "DTIC / DIC समर्थित योजना", en: "DTIC / DIC Supported Scheme" } }
+    ],
+    link: "/scheme-matcher"
+  },
   {
     id: "pmegp",
     src: "/pmeg.png",
@@ -112,6 +134,7 @@ const BANNER_SLIDES = [
 const LANGUAGES = [
   { code: "en", label: "English", sub: "Official / Default", native: "English" },
   { code: "hi", label: "हिन्दी", sub: "Hindi", native: "हिन्दी" },
+  { code: "hne", label: "छत्तीसगढ़ी", sub: "Chhattisgarhi", native: "छत्तीसगढ़ी" },
   { code: "mr", label: "मराठी", sub: "Marathi", native: "मराठी" },
   { code: "ta", label: "தமிழ்", sub: "Tamil", native: "தமிழ்" },
 ];
@@ -154,6 +177,25 @@ const HOME_I18N = {
     privacyTitle: "आपके दस्तावेज़ सुरक्षित हैं",
     privacyDesc: "आपके दस्तावेज केवल इसी उपकरण पर संसाधित होते हैं। कोई भी संवेदनशील जानकारी बाहरी सर्वर पर नहीं भेजी जाती।",
     cscCta: "सीएससी हेल्पलाइन: 14599"
+  },
+  hne: {
+    heroTitle: "गाँव के उद्यमी मन बर करजा योजना अउ बेपार सलाह",
+    heroSub: "जानव के तुम्हर बर कोन सा सरकारी करजा योजना बने हे, कतका करजा मिल सकथे, अउ तुम्हर बेपार के विचार तुम्हर इलाका म चलही के नइ।",
+    changeLang: "भाखा",
+    visionBadge: "विकसित भारत संकल्प 2047",
+    quoteHeading: "“One step towards Viksit Bharat”",
+    quoteText: "“जब गाँव के छोटे उद्यमी सम्मान अउ आत्मनिर्भरता के संग आगे बढ़थे, तभे विकसित भारत के सपना पूरा होथे।”",
+    servicesEyebrow: "सहाय-AI के मुख्य सेवा मन",
+    servicesTitle: "संस्थागत करजा अउ बेपार सुविधा",
+    schemeCardDesc: "जानव आप मन कोन करजा योजना के पात्र हव अउ महिना के किस्त कतका परही।",
+    schemeCardCta: "योजना मिलान करव",
+    advisorCardDesc: "अर्जी डारे के पहिली जानव के तुम्हर बेपार तुम्हर इलाका म चलही के नइ।",
+    advisorCardCta: "बेपार जाँच देखव",
+    companionCardDesc: "करजा पास होय के बाद अपन किस्त अउ जरूरी कागज़ात के ध्यान राखव।",
+    companionCardCta: "करजा संगवारी खोलव",
+    privacyTitle: "तुम्हर कागज़ात पूरा सुरक्षित हे",
+    privacyDesc: "तुम्हर कागज़ात सिरिफ एही फोन/कंप्यूटर म देखे जाथे। कोनो निजी जानकारी बाहर के सरवर म नइ भेजे जावय।",
+    cscCta: "CSC हेल्पलाइन: 14599"
   },
   mr: {
     heroTitle: "ग्रामीण उद्योजकांसाठी शासकीय कर्ज योजना आणि व्यवसाय सल्ला",
@@ -276,10 +318,6 @@ export default function HomePage() {
     <div className="min-h-screen bg-surface text-on-surface font-sans selection:bg-primary-fixed selection:text-on-primary-fixed relative overflow-hidden">
       <Navbar activePage="home" lang={lang} setLang={setLang} />
 
-      {/* Upper Lotus Flower Accents framing the Hero */}
-      <LeftLotus className="absolute -left-6 sm:left-0 top-24 sm:top-28 w-44 sm:w-64 md:w-80 lg:w-[420px] transition-opacity z-0 animate-fade-in pointer-events-none select-none" opacity={0.3} />
-      <RightLotus className="absolute -right-8 sm:right-0 top-20 sm:top-24 w-52 sm:w-72 md:w-96 lg:w-[500px] transition-opacity z-0 animate-fade-in pointer-events-none select-none" opacity={0.3} />
-
       {/* Middle Lotus Flower Accents framing the Services Section */}
       <LeftLotus className="absolute -left-10 md:-left-6 lg:left-0 top-[46%] sm:top-[44%] w-48 sm:w-64 md:w-80 lg:w-[440px] transition-opacity z-0 animate-fade-in pointer-events-none select-none" opacity={0.25} />
       <RightLotus className="absolute -right-12 md:-right-8 lg:right-0 top-[64%] sm:top-[60%] w-56 sm:w-72 md:w-96 lg:w-[480px] transition-opacity z-0 animate-fade-in pointer-events-none select-none" opacity={0.25} />
@@ -362,7 +400,7 @@ export default function HomePage() {
               {/* Bottom Left Pill Badge */}
               <div className="hidden sm:flex items-center gap-2 bg-black/60 backdrop-blur-md px-4 py-1.5 rounded-full text-white font-bold tracking-wide shadow-md">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span>{activeScheme.badgeLeft[lang] || activeScheme.badgeLeft.en || activeScheme.badgeLeft.hi}</span>
+                <span>{activeScheme.badgeLeft[lang] || (lang === "hne" ? activeScheme.badgeLeft.hi : null) || activeScheme.badgeLeft.en || activeScheme.badgeLeft.hi}</span>
               </div>
 
               {/* Bottom Center Pagination Indicators */}
@@ -383,7 +421,7 @@ export default function HomePage() {
 
               {/* Bottom Right Specification Badge */}
               <div className="hidden md:flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-4 py-1.5 rounded-full text-stone-100 font-semibold text-[11px] tracking-wider uppercase shadow-md">
-                <span>{activeScheme.badgeRight[lang] || activeScheme.badgeRight.en || activeScheme.badgeRight.hi}</span>
+                <span>{activeScheme.badgeRight[lang] || (lang === "hne" ? activeScheme.badgeRight.hi : null) || activeScheme.badgeRight.en || activeScheme.badgeRight.hi}</span>
               </div>
             </div>
           </div>
@@ -422,8 +460,8 @@ export default function HomePage() {
           </h3>
         </div>
 
-        {/* Three Services Feature Items in Natural 1-2-3 Workflow Order: Business -> Scheme -> Loan */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-12 lg:gap-16">
+        {/* Two Services Feature Items in Natural Workflow Order: Business -> Scheme */}
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-10 sm:gap-12 lg:gap-16">
 
           {/* STEP 1: Business Feasibility / Advisor */}
           <Link
@@ -497,42 +535,11 @@ export default function HomePage() {
             </div>
           </Link>
 
-          {/* STEP 3: Loan Companion */}
-          <Link
-            href="/companion"
-            className="group flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 animate-fade-in-up delay-500"
-          >
-            <div>
-              {/* Image Container with rounded corners and subtle shadow */}
-              <div className="relative w-full h-56 sm:h-60 lg:h-64 rounded-2xl overflow-hidden bg-stone-100 shadow-xs border border-[#e8dfcf]/60">
-                <img
-                  src="/rup.jpg"
-                  alt={t.navCompanion}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <span className="absolute top-3 left-3 px-3 py-1 bg-[#486172] text-white text-[11px] font-mono font-bold uppercase rounded-full shadow-md">
-                  {lang === "en" ? "Step 3: Loan Companion" : "चरण 3: दैनिक ऋण साथी"}
-                </span>
-              </div>
+        </div>
 
-              {/* Title & Description sitting directly on the page background */}
-              <div className="pt-6 pb-3">
-                <h3 className="font-libertinus font-serif text-2xl sm:text-[26px] font-normal text-[#221a10] mb-3 group-hover:text-[#486172] transition-colors">
-                  {t.navCompanion}
-                </h3>
-                <p className="text-sm sm:text-base text-[#514536] leading-relaxed font-sans">
-                  {homeT.companionCardDesc}
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom Arrow Action directly on page background */}
-            <div className="pt-3 flex items-center text-sm font-bold text-[#486172] font-sans group-hover:translate-x-1.5 transition-transform">
-              <span>{homeT.companionCardCta}</span>
-              <span className="material-symbols-outlined text-[18px] ml-1.5">arrow_forward</span>
-            </div>
-          </Link>
-
+        {/* Verified Public Data, AIKosh & Make in India Sources Attribution */}
+        <div className="mt-20 sm:mt-24">
+          <DataSourcesCard lang={lang} page="home" defaultExpanded={false} />
         </div>
 
       </main>

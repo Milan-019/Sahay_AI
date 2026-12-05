@@ -27,18 +27,43 @@ const I18N = {
     badge: "Google Maps लाइव",
     recenterBtn: "री-सेंटर",
     openGoogleMaps: "गूगल मैप्स में खोजें",
-    catchmentRadius: "5 किमी सेवा परिधि (Catchment)",
+    catchmentRadius: "सेवा परिधि (Catchment)",
     proposedEnterprise: "प्रस्तावित उद्यम स्थान",
     competitorOutlet: "मौजूदा प्रतिस्पर्धी दुकान / इकाई",
     nearestBank: "नोडल बैंक शाखा",
-    outletCount: "दुकानें (5 किमी दायरे में)",
+    outletCount: "दुकानें मिलीं",
     lowDensity: "अनुकूल विस्तार अवसर (कम प्रतिस्पर्धा)",
+    moderateDensity: "मध्यम प्रतिस्पर्धा",
+    highDensity: "उच्च प्रतिस्पर्धा — विशिष्ट सेवा ज़रूरी",
+    offlineNote: "ऑफलाइन / लाइव मैप अनुपलब्ध",
     legendCenter: "आपका उद्यम",
     legendComp: "बाजार राडार",
     legendBank: "बैंक शाखा",
     viewCompetitors: "बाजार दृश्य",
     viewSite: "आपका स्थान",
     mapView: "नक्शा",
+    satelliteView: "सैटेलाइट",
+  },
+  hne: {
+    mapTitle: "गूगल मैप्स स्थानीय बाज़ार राडार",
+    badge: "Google Maps लाइव",
+    recenterBtn: "री-सेंटर",
+    openGoogleMaps: "गूगल मैप्स म खोजव",
+    catchmentRadius: "इलाका परिधि (Catchment)",
+    proposedEnterprise: "नवा दुकान के जगह",
+    competitorOutlet: "नजदीकी मिलत-जुलत दुकान",
+    nearestBank: "नोडल बैंक साखा",
+    outletCount: "दुकान मिलिस",
+    lowDensity: "बढ़िया मौका (कम प्रतिस्पर्धा)",
+    moderateDensity: "मध्यम प्रतिस्पर्धा",
+    highDensity: "ज्यादा दुकान — अलग पहचान जरूरी",
+    offlineNote: "ऑफलाइन / लाइव डेटा नइ मिलिस",
+    legendCenter: "तुम्हर काम",
+    legendComp: "बाज़ार राडार",
+    legendBank: "बैंक साखा",
+    viewCompetitors: "बाज़ार देखव",
+    viewSite: "तुम्हर जगह",
+    mapView: "नक्सा",
     satelliteView: "सैटेलाइट",
   },
   mr: {
@@ -81,16 +106,16 @@ const I18N = {
   },
 };
 
-// Clean, reliable business categories for Google Maps geocoding
+// Clean, verified business categories matching backend & intake dropdowns
 const TRADE_SEARCH_KEYWORDS = {
-  tailor: "Boutique Tailoring Shop",
-  dairy: "Dairy Milk Booth",
-  kirana: "Grocery Kirana Store",
-  agarbatti: "Agarbatti Puja Store",
-  poultry: "Poultry Farm Broiler",
-  beauty_parlor: "Beauty Parlour Salon",
-  food_stall: "Restaurant Snacks Sweets",
-  handicraft: "Handloom Handicrafts",
+  tailor: "Tailor Boutique Ladies Tailoring",
+  dairy: "Dairy Milk Booth Amul Dairy",
+  retail: "Kirana Grocery General Store",
+  vegetable_vendor: "Vegetable Fruit Mandi Shop",
+  beauty_parlour: "Beauty Parlour Hair Salon",
+  electronics_repair: "Mobile Electronics Repair Shop",
+  carpentry: "Furniture Timber Carpentry Workshop",
+  food_processing: "Bakery Sweets Flour Mill",
 };
 
 function extractCleanBlock(raw) {
@@ -112,8 +137,11 @@ export default function CompetitorMap({
   blockName = "Patan",
   tradeTitle = "Tailoring & Boutique",
   tradeKey = "tailor",
-  competitorCount = 4,
+  competitorCount = 0,
   competitors = null,
+  effectiveRadiusKm = 5,
+  isLive = null,
+  dataSource = "",
   branchInfo = null,
   lang = "hi",
   className = "",
@@ -125,12 +153,13 @@ export default function CompetitorMap({
 
   const cleanBlock = extractCleanBlock(blockName);
   const cleanTrade = TRADE_SEARCH_KEYWORDS[tradeKey] || "Small Business Enterprise";
+  const mapLang = lang === "hne" ? "hi" : lang;
 
   // Google Maps search query and embed URL based on selected mode
   // Using explicit ll coordinates and English block keyword avoids non-ASCII drift in Google Maps Embed
   const embedUrl = viewMode === "market"
-    ? `https://maps.google.com/maps?q=${encodeURIComponent(`${cleanTrade} in ${cleanBlock} Chhattisgarh`)}&ll=${lat},${lon}&t=${mapType}&hl=${lang}&z=14&output=embed`
-    : `https://maps.google.com/maps?q=${lat},${lon}&ll=${lat},${lon}&t=${mapType}&hl=${lang}&z=15&output=embed`;
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(`${cleanTrade} in ${cleanBlock} Chhattisgarh`)}&ll=${lat},${lon}&t=${mapType}&hl=${mapLang}&z=14&output=embed`
+    : `https://maps.google.com/maps?q=${lat},${lon}&ll=${lat},${lon}&t=${mapType}&hl=${mapLang}&z=15&output=embed`;
 
   // Native Google Maps search URL centered on applicant's exact block coordinates
   const googleMapsSearchUrl = `https://www.google.com/maps/search/${encodeURIComponent(cleanTrade)}/@${lat},${lon},14z`;
@@ -243,21 +272,58 @@ export default function CompetitorMap({
         </div>
       </div>
 
-      {/* Summary Footer */}
-      <div className="px-4 py-2.5 bg-[#fefaf4] border-t border-[#f1e5d5] flex items-center justify-between text-xs text-[#523b20]">
-        <div className="flex items-center gap-2 font-medium">
-          <span className="text-[#845400] font-bold">
-            {competitorCount} {t.outletCount}
-          </span>
-          <span className="text-stone-300">•</span>
-          <span className="text-stone-600">
-            {t.catchmentRadius}
+      {/* Summary Footer + Live Local Businesses List */}
+      <div className="px-4 py-3 bg-[#fefaf4] border-t border-[#f1e5d5] flex flex-col gap-2.5 text-xs text-[#523b20]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 font-medium">
+            <span className="text-[#845400] font-bold">
+              {competitorCount} {t.outletCount} ({effectiveRadiusKm || 5} km)
+            </span>
+            {dataSource && (
+              <>
+                <span className="text-stone-300">•</span>
+                <span className="text-[11px] font-mono text-stone-600">{dataSource}</span>
+              </>
+            )}
+          </div>
+
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
+              isLive === false
+                ? "bg-red-50 text-red-700 border-red-200"
+                : competitorCount <= 2
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : competitorCount <= 7
+                    ? "bg-[#fff1de] text-[#845400] border-[#f3d3af]"
+                    : "bg-amber-100 text-amber-900 border-amber-300"
+            }`}
+          >
+            {isLive === false
+              ? (t.offlineNote || "Offline")
+              : competitorCount <= 2
+                ? t.lowDensity
+                : competitorCount <= 7
+                  ? (t.moderateDensity || t.lowDensity)
+                  : (t.highDensity || t.lowDensity)}
           </span>
         </div>
 
-        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#fff1de] text-[#845400] border border-[#f3d3af]">
-          {t.lowDensity}
-        </span>
+        {Array.isArray(competitors) && competitors.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-[#f1e5d5]/80">
+            {competitors.slice(0, 6).map((c, idx) => (
+              <span
+                key={`${c.osm_id || idx}-${c.name}`}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#e6d7c3] text-[11px] text-[#3d2f1f] font-medium"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span>{c.name}</span>
+                {c.distance_km != null && (
+                  <span className="text-[10px] font-mono text-stone-500">({c.distance_km} km)</span>
+                )}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

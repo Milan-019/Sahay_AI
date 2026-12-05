@@ -7,8 +7,15 @@ import VoiceSummaryPlayer from "../../components/VoiceSummaryPlayer";
 import VoiceInputButton from "../../components/VoiceInputButton";
 import { unlockAudio } from "../../lib/voiceAudio";
 import { buildAdvisorNarration } from "../../lib/narration";
+import { getLocalizedSchemeName, getLocalizedSubsidyText, localizeSchemeOffer } from "../../lib/schemeTranslations";
 import { AdvisoryReportSkeleton } from "../../components/Skeleton";
 import QuickProcessGuide from "../../components/QuickProcessGuide";
+import SchemeRequirementsBlock from "../../components/SchemeRequirementsBlock";
+import SchemeDocumentChecklist from "../../components/SchemeDocumentChecklist";
+import MockDigiLockerModal from "../../components/MockDigiLockerModal";
+import DataSourcesCard from "../../components/DataSourcesCard";
+import BusinessEconomicsCard, { computeFallbackUnitEconomics } from "../../components/BusinessEconomicsCard";
+import { BLOCK_CONFIG } from "../../lib/locations";
 
 const CompetitorMap = dynamic(
   () => import("../../components/CompetitorMap"),
@@ -53,7 +60,7 @@ const ADVISOR_I18N = {
     incomeLabel: "8. कुल वार्षिक पारिवारिक आय (Annual Gross Family Income)",
     incomeBracket: "आय वर्ग: मध्यम-निम्न",
     tradeLabel: "2. प्रस्तावित व्यापार या उद्यम श्रेणी (Proposed Enterprise Trade)",
-    tradesAvailable: "12 व्यवसाय उपलब्ध",
+    tradesAvailable: "8 सत्यापित व्यवसाय",
     womenLabel: "महिला उद्यमी (Women Entrepreneur)",
     womenSub: "100 bps (1.00%) वार्षिक ब्याज कटौती",
     scStLabel: "अ.जा. / अ.ज.जा. वर्ग (SC / ST Category)",
@@ -176,13 +183,8 @@ const ADVISOR_I18N = {
       vegetable_vendor: { title: "फल व सब्जी विक्रय (Agri Perishables)", subtitle: "ताजा कृषि उपज व हाट बाजार", unit: "10 किग्रा सब्जी विक्रय (10 Kg/Day)", alt: "2 क्रेट मौसमी सब्जी समतुल्य", rate: "25-30% दैनिक मार्जिन" },
       beauty_parlour: { title: "सौंदर्य केंद्र / ब्यूटी पार्लर (Beauty Parlour)", subtitle: "महिला सौंदर्य व कल्याण सेवाएं", unit: "2 ग्राहक सेवा प्रतिदिन (2 Clients/Day)", alt: "1 ब्राइडल सेवा समतुल्य", rate: "₹ 200 – ₹ 500 / सेवा" },
       electronics_repair: { title: "मोबाइल व इलेक्ट्रॉनिक्स मरम्मत (Electronics Repair)", subtitle: "उपकरण, वायरिंग व फोन रिपेयर", unit: "2 डिवाइस सर्विस प्रतिदिन (2 Jobs/Day)", alt: "5 ऑनलाइन आवेदन सेवा समतुल्य", rate: "₹ 150 – ₹ 300 / सेवा" },
-      welding_fabrication: { title: "वेल्डिंग व मेटल फैब्रिकेशन (Welding & Fabrication)", subtitle: "ग्रिल, गेट, कृषि उपकरण व निर्माण", unit: "1 गेट/ग्रिल जॉब (1 Job/Day)", alt: "20 किग्रा निर्माण समतुल्य", rate: "₹ 500 – ₹ 1,200 / जॉब" },
       carpentry: { title: "बढ़ईगीरी व फर्नीचर निर्माण (Carpentry & Woodwork)", subtitle: "काष्ठकला, मेज-कुर्सी व घरेलू फर्नीचर", unit: "1 फर्नीचर निर्माण (1 Item/Day)", alt: "2 कुर्सी मरम्मत समतुल्य", rate: "₹ 400 – ₹ 800 / दिवस" },
-      textiles: { title: "वस्त्र व हथकरघा उद्योग (Textiles & Handloom)", subtitle: "पारंपरिक बुनाई व वस्त्र निर्माण", unit: "2 थान वस्त्र बुनाई (2 Units/Day)", alt: "4 चादर निर्माण समतुल्य", rate: "₹ 300 – ₹ 600 / दिवस" },
-      food_processing: { title: "आटा/तेल चक्की व खाद्य प्रसंस्करण (Food Processing)", subtitle: "मसाला पिसाई, तेल घानी व लघु प्रसंस्करण", unit: "20 किग्रा आटा/मसाला पिसाई (20 Kg/Day)", alt: "5 लीटर तेल घानी समतुल्य", rate: "₹ 15 – ₹ 30 / किग्रा" },
-      poultry: { title: "मुर्गी पालन व पशुधन (Poultry & Livestock)", subtitle: "ब्रायलर, देशी मुर्गी व लघु पशुपालन", unit: "12 ब्रायलर/अंडे विक्रय (12 Units/Day)", alt: "1 बोरी दाना समतुल्य", rate: "₹ 120 – ₹ 180 / किग्रा" },
-      handicrafts: { title: "हस्तशिल्प व कुटीर उद्योग (Handicrafts & Artisans)", subtitle: "मिट्टी बर्तन, बांस शिल्प व ग्रामीण दस्तकारी", unit: "4 हस्तशिल्प उत्पाद (4 Items/Day)", alt: "1 बांस टोकरी सेट समतुल्य", rate: "₹ 80 – ₹ 150 / उत्पाद" },
-      incense_craft: { title: "अगरबत्ती निर्माण व कुटीर उद्योग (Incense & Cottage Craft)", subtitle: "अगरबत्ती, धूप व सुगंधित उत्पाद", unit: "8 पैकेट अगरबत्ती निर्माण (8 Packs/Day)", alt: "1 बांस हस्तशिल्प उत्पाद समतुल्य", rate: "₹ 40 – ₹ 60 / पैकेट" },
+      food_processing: { title: "बेकरी, आटा चक्की व खाद्य प्रसंस्करण (Food Processing)", subtitle: "बेकरी, मसाला पिसाई व ODOP प्रसंस्करण", unit: "20 किग्रा आटा/मसाला पिसाई (20 Kg/Day)", alt: "5 लीटर तेल घानी समतुल्य", rate: "₹ 15 – ₹ 30 / किग्रा" },
     },
   },
 
@@ -211,7 +213,7 @@ const ADVISOR_I18N = {
     incomeLabel: "8. Annual Gross Family Income",
     incomeBracket: "Income Bracket: Low-Middle Rural",
     tradeLabel: "2. Proposed Enterprise Trade Category",
-    tradesAvailable: "12 Trades Available",
+    tradesAvailable: "8 Verified Trades",
     womenLabel: "Women Entrepreneur",
     womenSub: "100 bps Interest Concession Eligible",
     scStLabel: "SC / ST Category",
@@ -334,13 +336,8 @@ const ADVISOR_I18N = {
       vegetable_vendor: { title: "Agri Perishables & Vegetable Vendor", subtitle: "Fresh Farm Produce & Weekly Haat", unit: "10 Kg Vegetables / Day", alt: "Equivalent to 2 crates produce", rate: "25-30% Daily Margin" },
       beauty_parlour: { title: "Beauty Parlour & Wellness Hub", subtitle: "Bridal, Wellness & Personal Care", unit: "2 Clients Serviced / Day", alt: "Equivalent to 1 bridal booking", rate: "₹ 200 – ₹ 500 / client" },
       electronics_repair: { title: "Electronics Repair & Tech Hub", subtitle: "Mobile Repair, Hardware & CSC Hub", unit: "2 Devices Serviced / Day", alt: "Equivalent to 5 citizen forms", rate: "₹ 150 – ₹ 300 / service" },
-      welding_fabrication: { title: "Welding & Metal Fabrication", subtitle: "Grills, Gates, Agri Implements", unit: "1 Fabrication Job / Day", alt: "Equivalent to 20kg fabrication", rate: "₹ 500 – ₹ 1,200 / job" },
       carpentry: { title: "Carpentry & Wooden Furniture", subtitle: "Tables, Chairs, Doors & Woodcraft", unit: "1 Furniture Item / Day", alt: "Equivalent to 2 chair repairs", rate: "₹ 400 – ₹ 800 / day" },
-      textiles: { title: "Textiles & Handloom Weaving", subtitle: "Traditional Looms, Weaving & Yarn", unit: "2 Woven Pieces / Day", alt: "Equivalent to 4 bedspreads", rate: "₹ 300 – ₹ 600 / day" },
-      food_processing: { title: "Food Processing & Agro Milling", subtitle: "Flour, Oil Expeller & Spice Grinding", unit: "20 Kg Milling / Day", alt: "Equivalent to 5L cold-press oil", rate: "₹ 15 – ₹ 30 / Kg" },
-      poultry: { title: "Poultry & Small Livestock", subtitle: "Broilers, Layers & Egg Retail", unit: "12 Broilers/Eggs Sold / Day", alt: "Equivalent to 1 bag poultry feed", rate: "₹ 120 – ₹ 180 / Kg" },
-      handicrafts: { title: "Handicrafts, Pottery & Rural Artisans", subtitle: "Bamboo Crafts, Pottery & Folk Art", unit: "4 Handcrafted Items / Day", alt: "Equivalent to 1 bamboo craft set", rate: "₹ 80 – ₹ 150 / item" },
-      incense_craft: { title: "Incense Making & Cottage Craft", subtitle: "Agarbatti, Dhoop & Fragrance Craft", unit: "8 Incense Packs / Day", alt: "Equivalent to 1 bamboo artifact", rate: "₹ 40 – ₹ 60 / pack" },
+      food_processing: { title: "Food Processing, Bakery & Agro Milling", subtitle: "Bakery, Flour/Oil Mill & ODOP Processing", unit: "20 Kg Milling / Day", alt: "Equivalent to 5L cold-press oil", rate: "₹ 15 – ₹ 30 / Kg" },
     },
   },
 
@@ -369,7 +366,7 @@ const ADVISOR_I18N = {
     incomeLabel: "8. वार्षिक कौटुंबिक उत्पन्न (Annual Income)",
     incomeBracket: "उत्पन्न गट: मध्यम-अल्प ग्रामीण",
     tradeLabel: "2. व्यवसाय वर्ग निवडा (Trade Category Selection)",
-    tradesAvailable: "12 व्यवसाय पर्याय उपलब्ध",
+    tradesAvailable: "8 प्रमाणित व्यवसाय",
     womenLabel: "महिला उद्योजक (Women Entrepreneur)",
     womenSub: "100 bps व्याज सवलत लागू",
     scStLabel: "SC / ST प्रवर्ग",
@@ -492,13 +489,8 @@ const ADVISOR_I18N = {
       vegetable_vendor: { title: "भाजीपाला व फळ विक्री (Agri Perishables)", subtitle: "ताजी कृषी उत्पादने व आठवडे बाजार", unit: "10 किलो भाजीपाला दररोज (10 Kg/Day)", alt: "2 क्रेट हंगामी भाजी समतुल्य", rate: "25-30% मार्जिन" },
       beauty_parlour: { title: "सौंदर्य केंद्र / ब्यूटी पार्लर (Beauty Parlour)", subtitle: "महिला सौंदर्य व वैयक्तिक काळजी", unit: "2 ग्राहक सेवा दररोज (2 Clients/Day)", alt: "1 ब्रायडल सेवा समतुल्य", rate: "₹ 200 – ₹ 500 / सेवा" },
       electronics_repair: { title: "दुरुस्ती व CSC केंद्र (Electronics Repair)", subtitle: "मोबाइल, वायरिंग व उपकरण दुरुस्ती", unit: "2 उपकरणे दुरुस्ती दररोज (2 Jobs/Day)", alt: "5 ऑनलाइन अर्ज सेवा समतुल्य", rate: "₹ 150 – ₹ 300 / सेवा" },
-      welding_fabrication: { title: "वेल्डिंग व मेटल फॅब्रिकेशन (Welding & Fabrication)", subtitle: "ग्रील, गेट, कृषी अवजारे व बांधकाम", unit: "1 फॅब्रिकेशन काम दररोज (1 Job/Day)", alt: "20 किलो लोखंडी काम समतुल्य", rate: "₹ 500 – ₹ 1,200 / काम" },
       carpentry: { title: "सुतारकाम व फर्निचर निर्मिती (Carpentry & Woodwork)", subtitle: "काष्ठकला, टेबल-खुर्ची व फर्निचर", unit: "1 फर्निचर काम दररोज (1 Item/Day)", alt: "2 खुर्च्या दुरुस्ती समतुल्य", rate: "₹ 400 – ₹ 800 / दिवस" },
-      textiles: { title: "वस्त्रोद्योग व हातमाग (Textiles & Handloom)", subtitle: "पारंपरिक विणकाम व कापड निर्मिती", unit: "2 थान कापड दररोज (2 Units/Day)", alt: "4 चादरी निर्मिती समतुल्य", rate: "₹ 300 – ₹ 600 / दिवस" },
-      food_processing: { title: "खाद्य प्रक्रिया व गिरणी (Food Processing)", subtitle: "मसाला दळण, तेल घाणी व धान्य प्रक्रिया", unit: "20 किलो दळण दररोज (20 Kg/Day)", alt: "5 लिटर तेल घाणी समतुल्य", rate: "₹ 15 – ₹ 30 / किलो" },
-      poultry: { title: "कुक्कुटपालन व पशुधन (Poultry & Livestock)", subtitle: "ब्रॉयलर, गावरान कोंबडी व अंडी विक्री", unit: "12 ब्रॉयलर/अंडी दररोज (12 Units/Day)", alt: "1 पोते खाद्य समतुल्य", rate: "₹ 120 – ₹ 180 / किलो" },
-      handicrafts: { title: "हस्तकला व कुटीरोद्योग (Handicrafts & Artisans)", subtitle: "मातीची भांडी, बांबू हस्तकला व कारागीर", unit: "4 हस्तकला वस्तू दररोज (4 Items/Day)", alt: "1 बांबू टोपली संच समतुल्य", rate: "₹ 80 – ₹ 150 / वस्तू" },
-      incense_craft: { title: "अगरबत्ती निर्मिती व कुटीरोद्योग (Incense Craft)", subtitle: "अगरबत्ती, धूप व सुगंधी उत्पादने", unit: "8 पॅकेट अगरबत्ती दररोज (8 Packs/Day)", alt: "1 बांबू कलाकुसर समतुल्य", rate: "₹ 40 – ₹ 60 / पॅकेट" },
+      food_processing: { title: "बेकरी, गिरणी व अन्न प्रक्रिया (Food Processing)", subtitle: "बेकरी, मसाला दळण व कृषी प्रक्रिया", unit: "20 किलो दळण दररोज (20 Kg/Day)", alt: "5 लिटर तेल घाणी समतुल्य", rate: "₹ 15 – ₹ 30 / किलो" },
     },
   },
 
@@ -527,7 +519,7 @@ const ADVISOR_I18N = {
     incomeLabel: "8. ஆண்டு குடும்ப வருமானம் (Annual Income)",
     incomeBracket: "வருமான நிலை: கிராமப்புற நடுத்தர-குறைவு",
     tradeLabel: "2. தொழில் பிரிவு தேர்வு (Trade Category Selection)",
-    tradesAvailable: "12 தொழில் பிரிவுகள் உள்ளன",
+    tradesAvailable: "8 சரிபார்க்கப்பட்ட தொழில்கள்",
     womenLabel: "பெண் தொழில்முனைவோர் (Women Entrepreneur)",
     womenSub: "100 bps வட்டி சலுகை உண்டு",
     scStLabel: "SC / ST பிரிவு",
@@ -650,95 +642,13 @@ const ADVISOR_I18N = {
       vegetable_vendor: { title: "காய்கறி மற்றும் பழ வியாபாரம் (Agri Perishables)", subtitle: "புதிய பண்ணை விளைபொருட்கள்", unit: "தினமும் 10 கிலோ காய்கறி (10 Kg/Day)", alt: "2 பெட்டி காய்கறி விற்பனைக்கு சமம்", rate: "25-30% மார்ஜின்" },
       beauty_parlour: { title: "அழகு நிலையம் / பியூட்டி பார்லர் (Beauty Parlour)", subtitle: "பெண்கள் அழகு மற்றும் நலவாழ்வு", unit: "தினமும் 2 வாடிக்கையாளர் (2 Clients/Day)", alt: "1 மணப்பெண் ஒப்பனைக்கு சமம்", rate: "₹ 200 – ₹ 500 / சேவை" },
       electronics_repair: { title: "பழுதுபார்ப்பு மற்றும் CSC மையம் (Electronics Repair)", subtitle: "மொபைல் மற்றும் மின் சாதன பழுது", unit: "தினமும் 2 சாதன பழுதுபார்ப்பு (2 Jobs/Day)", alt: "5 ஆன்லைன் விண்ணப்ப சேவைக்கு சமம்", rate: "₹ 150 – ₹ 300 / சேவை" },
-      welding_fabrication: { title: "வெல்டிங் மற்றும் உலோக வேலை (Welding & Fabrication)", subtitle: "கேட், கிரில் மற்றும் விவசாய கருவிகள்", unit: "தினமும் 1 வெல்டிங் வேலை (1 Job/Day)", alt: "20 கிலோ உலோக வேலைக்கு சமம்", rate: "₹ 500 – ₹ 1,200 / வேலை" },
       carpentry: { title: "தச்சு வேலை மற்றும் மர தளபாடங்கள் (Carpentry & Woodwork)", subtitle: "மேஜை, நாற்காலி மற்றும் மர வேலை", unit: "தினமும் 1 தளவாட பொருள் (1 Item/Day)", alt: "2 நாற்காலி பழுதுபார்ப்புக்கு சமம்", rate: "₹ 400 – ₹ 800 / நாள்" },
-      textiles: { title: "ஜவுளி மற்றும் கைத்தறி (Textiles & Handloom)", subtitle: "பாரம்பரிய நெசவு மற்றும் ஆடை தயாரிப்பு", unit: "தினமும் 2 துணி நெசவு (2 Units/Day)", alt: "4 படுக்கை விரிப்புக்கு சமம்", rate: "₹ 300 – ₹ 600 / நாள்" },
-      food_processing: { title: "உணவு பதப்படுத்துதல் மற்றும் ஆலை (Food Processing)", subtitle: "மாவு அரைத்தல், எண்ணெய் மற்றும் மசாலா", unit: "தினமும் 20 கிலோ அரைத்தல் (20 Kg/Day)", alt: "5 லிட்டர் எண்ணெய்க்கு சமம்", rate: "₹ 15 – ₹ 30 / கிலோ" },
-      poultry: { title: "கோழி வளர்ப்பு மற்றும் கால்நடை (Poultry & Livestock)", subtitle: "பிராய்லர், நாட்டுக்கோழி மற்றும் முட்டை", unit: "தினமும் 12 கோழி/முட்டை விற்பனை (12 Units/Day)", alt: "1 மூட்டை தீவனத்திற்கு சமம்", rate: "₹ 120 – ₹ 180 / கிலோ" },
-      handicrafts: { title: "கைவினைப்பொருட்கள் மற்றும் கிராமிய கலை (Handicrafts & Artisans)", subtitle: "மண்பாண்டம், மூங்கில் மற்றும் கைவினை", unit: "தினமும் 4 கைவினை பொருள் (4 Items/Day)", alt: "1 மூங்கில் கூடை தொகுப்புக்கு சமம்", rate: "₹ 80 – ₹ 150 / பொருள்" },
-      incense_craft: { title: "அகர்பத்தி தயாரிப்பு மற்றும் குடிசை தொழில் (Incense Craft)", subtitle: "அகர்பத்தி, தூபக்காய் மற்றும் நறுமண பொருட்கள்", unit: "தினமும் 8 பாக்கெட் அகர்பத்தி (8 Packs/Day)", alt: "1 மூங்கில் கைவினைப்பொருளுக்கு சமம்", rate: "₹ 40 – ₹ 60 / பாக்கெட்" },
+      food_processing: { title: "உணவு பதப்படுத்துதல் & பேக்கரி (Food Processing)", subtitle: "மாவு அரைத்தல், பேக்கரி மற்றும் மசாலா", unit: "தினமும் 20 கிலோ அரைத்தல் (20 Kg/Day)", alt: "5 லிட்டர் எண்ணெய்க்கு சமம்", rate: "₹ 15 – ₹ 30 / கிலோ" },
     },
   },
 };
 
-const BLOCK_CONFIG = {
-  patan: {
-    name: "पाटन (Patan)",
-    district: "दुर्ग, छत्तीसगढ़",
-    code: "382",
-    censusCode: "03310",
-    lat: 21.0366,
-    lon: 81.5369,
-    gpsText: "GPS: 21.03° N, 81.53° E",
-    totalPop: "1,28,450",
-    femalePop: "64,120 (49.9%)",
-    scStRatio: "28.4%",
-    femaleWorkforce: "36.8%",
-    dominantEcon: "कृषि एवं संबद्ध सूक्ष्म व्यापार केंद्र (धान प्रसंस्करण, साप्ताहिक हाट व परिधान मांग हब)",
-    branchName: "भारतीय स्टेट बैंक (SBI) — पाटन मुख्य शाखा",
-    branchCode: "4021",
-    ifsc: "SBIN0004021",
-    distanceKm: "3.2 किमी",
-    sakhiName: "सुधा वर्मा (ID: BC-PATAN-104)",
-  },
-  dhamdha: {
-    name: "धमधा (Dhamdha)",
-    district: "दुर्ग, छत्तीसगढ़",
-    code: "383",
-    censusCode: "03311",
-    lat: 21.4468,
-    lon: 81.3142,
-    gpsText: "GPS: 21.44° N, 81.31° E",
-    totalPop: "1,42,800",
-    femalePop: "70,120 (49.1%)",
-    scStRatio: "24.1%",
-    femaleWorkforce: "34.2%",
-    dominantEcon: "सब्जी मंडी, दलहन प्रसंस्करण एवं ग्रामीण खुदरा व्यापार",
-    branchName: "छत्तीसगढ़ राज्य ग्रामीण बैंक (CRGB) — धमधा शाखा",
-    branchCode: "2104",
-    ifsc: "CRGB0002104",
-    distanceKm: "2.8 किमी",
-    sakhiName: "ममता चंद्राकर (ID: BC-DHAM-082)",
-  },
-  durg_rural: {
-    name: "दुर्ग ग्रामीण (Durg Rural)",
-    district: "दुर्ग, छत्तीसगढ़",
-    code: "381",
-    censusCode: "03309",
-    lat: 21.1965,
-    lon: 81.9664,
-    gpsText: "GPS: 21.19° N, 81.96° E",
-    totalPop: "1,89,600",
-    femalePop: "93,450 (49.3%)",
-    scStRatio: "21.6%",
-    femaleWorkforce: "38.5%",
-    dominantEcon: "अर्ध-शहरी आपूर्ति श्रृंखला, लघु विनिर्माण एवं परिधान उद्योग",
-    branchName: "पंजाब नेशनल बैंक (PNB) — दुर्ग ग्रामीण शाखा",
-    branchCode: "1098",
-    ifsc: "PUNB0109800",
-    distanceKm: "4.1 किमी",
-    sakhiName: "सुनीता देवांगन (ID: BC-DURG-305)",
-  },
-  arang: {
-    name: "आरंग (Arang)",
-    district: "रायपुर, छत्तीसगढ़",
-    code: "401",
-    censusCode: "03420",
-    lat: 21.1925,
-    lon: 81.9642,
-    gpsText: "GPS: 21.19° N, 81.96° E",
-    totalPop: "1,65,200",
-    femalePop: "81,300 (49.2%)",
-    scStRatio: "31.2%",
-    femaleWorkforce: "35.1%",
-    dominantEcon: "हथकरघा, वस्त्र बुनाई, कृषि उपकरण मरम्मत व डेयरी हब",
-    branchName: "भारतीय स्टेट बैंक (SBI) — आरंग शाखा",
-    branchCode: "0512",
-    ifsc: "SBIN0000512",
-    distanceKm: "3.5 किमी",
-    sakhiName: "रेखा साहू (ID: BC-ARNG-112)",
-  },
-};
+// BLOCK_CONFIG imported from ../../lib/locations (Verified Census 2011, RBI IFSC & AIKosh ODOP)
 
 export default function BusinessAdvisorPage() {
   const [lang, setLang] = useState("hi");
@@ -792,10 +702,34 @@ export default function BusinessAdvisorPage() {
   const [apiReport, setApiReport] = useState(null);
   const [liveDossier, setLiveDossier] = useState(null);
   const [liveArn, setLiveArn] = useState("SHY-CG409-8472K-AP0CX");
+  const [slipModalOpen, setSlipModalOpen] = useState(false);
+  const [feasibilityModalOpen, setFeasibilityModalOpen] = useState(false);
+  const [selectedSchemeIdx, setSelectedSchemeIdx] = useState(0);
+  const [verifiedDigiCodes, setVerifiedDigiCodes] = useState([]);
+  const [digilockerModalOpen, setDigilockerModalOpen] = useState(false);
+  const [liveCompetition, setLiveCompetition] = useState(null);
+  const [liveCompLoading, setLiveCompLoading] = useState(false);
+  const [customSellingPrice, setCustomSellingPrice] = useState(null);
+  const [homeBasedSetup, setHomeBasedSetup] = useState(false);
+  const [simulatedEconomics, setSimulatedEconomics] = useState(null);
+  const [econSimLoading, setEconSimLoading] = useState(false);
+
+  const handleAdvisorDigiLockerSuccess = (data) => {
+    if (data?.user?.name) {
+      setFullName(data.user.name);
+    }
+    const syncedCodes = new Set(Array.isArray(data?.selected_doctypes) ? data.selected_doctypes : []);
+    if (data?.verified_documents?.aadhaar) syncedCodes.add("ADHAR");
+    if (data?.verified_documents?.pan) syncedCodes.add("PANCR");
+    if (data?.verified_documents?.caste_certificate) syncedCodes.add("CASTC");
+    if (data?.verified_documents?.income_certificate) syncedCodes.add("INCER");
+    if (data?.verified_documents?.udyam) syncedCodes.add("UDYAM");
+    setVerifiedDigiCodes(Array.from(syncedCodes));
+  };
 
   // Collapsible dropdown toggles to keep UI clean and uncluttered
   const [showCensusDetails, setShowCensusDetails] = useState(false);
-  const [showSwotDetails, setShowSwotDetails] = useState(false);
+  const [showSwotDetails, setShowSwotDetails] = useState(true);
   const [showAuditTrail, setShowAuditTrail] = useState(false);
   const [showVoiceTranscript, setShowVoiceTranscript] = useState(false);
 
@@ -804,6 +738,40 @@ export default function BusinessAdvisorPage() {
   const t = ADVISOR_I18N[lang] || ADVISOR_I18N.hi;
   const selectedBlock = BLOCK_CONFIG[blockKey] || BLOCK_CONFIG.patan;
   const tradeI18n = (tradeKey && t.trades[tradeKey]) ? t.trades[tradeKey] : t.trades.tailor;
+
+  const fetchLiveCompetition = async (blk = selectedBlock, trd = tradeKey || "retail") => {
+    if (!blk || !trd) return;
+    setLiveCompLoading(true);
+    try {
+      const url = `http://localhost:8000/api/advisory/live-competitors?lat=${blk.lat}&lon=${blk.lon}&trade_category=${encodeURIComponent(trd)}&block_name=${encodeURIComponent(blk.key || blockKey || "patan")}&radius_meters=5000`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        setLiveCompetition(data);
+      }
+    } catch (e) {
+      // Keep graceful state without crashing UI
+    } finally {
+      setLiveCompLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (blockKey && tradeKey) {
+      fetchLiveCompetition(BLOCK_CONFIG[blockKey] || BLOCK_CONFIG.patan, tradeKey);
+    }
+  }, [blockKey, tradeKey]);
+
+  const resolvedCompetitors =
+    apiReport?.feasibility?.competitors ?? liveCompetition?.competitors ?? [];
+  const resolvedCompetitorCount =
+    apiReport?.feasibility?.competitor_count ?? liveCompetition?.competitor_count ?? resolvedCompetitors.length;
+  const resolvedCompIsLive =
+    apiReport?.feasibility?.competitor_density_is_live ?? liveCompetition?.is_live ?? null;
+  const resolvedCompRadiusKm =
+    apiReport?.feasibility?.effective_radius_km ?? liveCompetition?.effective_radius_km ?? 5;
+  const resolvedCompSource =
+    apiReport?.feasibility?.competitor_data_source ?? liveCompetition?.data_source ?? "OpenStreetMap Live (Overpass / Nominatim)";
 
   // Financial figures — sourced from the real backend engine (apiReport)
   // once a calculation has been run, which is the single source of truth
@@ -824,19 +792,141 @@ export default function BusinessAdvisorPage() {
       )
     : 0;
 
+  const matchedSchemesList = apiReport?.all_matched_schemes?.length
+    ? apiReport.all_matched_schemes
+    : [
+        {
+          scheme_code: apiReport?.best_scheme?.scheme_code || "PMMY_MAHILA_UDYAMI",
+          scheme_name: apiReport?.best_scheme?.scheme_name || (lang === "en" ? "Pradhan Mantri Mudra Yojana (PMMY)" : "प्रधानमंत्री मुद्रा योजना (PMMY)"),
+          effective_interest_rate: apiReport?.best_scheme?.effective_interest_rate ?? fallbackRate / 100,
+          loan_amount: apiReport?.best_scheme?.loan_amount ?? fallbackLoanAmount,
+          tenure_years: apiReport?.best_scheme?.tenure_years ?? 5,
+          moratorium_months: apiReport?.best_scheme?.moratorium_months ?? 3,
+          is_affirmative_scheme: apiReport?.best_scheme?.is_affirmative_scheme ?? true,
+          subsidy_text: apiReport?.best_scheme?.subsidy_text,
+          portal_link: apiReport?.best_scheme?.portal_link,
+          official_source: apiReport?.best_scheme?.official_source,
+          eligibility_criteria: apiReport?.best_scheme?.eligibility_criteria,
+          required_documents: apiReport?.best_scheme?.required_documents,
+        },
+      ];
+
+  const activeMatchedScheme = matchedSchemesList[selectedSchemeIdx] || matchedSchemesList[0];
+
   const projectCost = apiReport?.best_scheme?.project_cost ?? fallbackProjectCost;
-  const loanAmount = apiReport?.best_scheme?.loan_amount ?? fallbackLoanAmount;
-  const interestRate = apiReport?.best_scheme
-    ? apiReport.best_scheme.effective_interest_rate * 100
-    : fallbackRate;
-  const tenureYears = apiReport?.best_scheme?.tenure_years ?? 5;
-  const monthlyEmi = apiReport?.rural_metrics?.monthly_emi ?? fallbackMonthlyEmi;
-  const dailyBurden = apiReport?.rural_metrics?.daily_cost ?? Math.round(monthlyEmi / 30);
+  const loanAmount = activeMatchedScheme?.loan_amount ?? apiReport?.best_scheme?.loan_amount ?? fallbackLoanAmount;
+  const interestRate = activeMatchedScheme?.effective_interest_rate != null
+    ? activeMatchedScheme.effective_interest_rate * 100
+    : apiReport?.best_scheme
+      ? apiReport.best_scheme.effective_interest_rate * 100
+      : fallbackRate;
+  const tenureYears = activeMatchedScheme?.tenure_years ?? apiReport?.best_scheme?.tenure_years ?? 5;
+  const moratoriumMonths = activeMatchedScheme?.moratorium_months ?? apiReport?.best_scheme?.moratorium_months ?? 3;
+  const monthlyEmi = selectedSchemeIdx === 0 && apiReport?.rural_metrics?.monthly_emi != null
+    ? apiReport.rural_metrics.monthly_emi
+    : (loanAmount > 0 && interestRate > 0
+      ? Math.round(
+          (loanAmount * (interestRate / 100 / 12) * Math.pow(1 + interestRate / 100 / 12, Math.max(1, tenureYears * 12 - moratoriumMonths))) /
+          (Math.pow(1 + interestRate / 100 / 12, Math.max(1, tenureYears * 12 - moratoriumMonths)) - 1)
+        )
+      : fallbackMonthlyEmi);
+  const dailyBurden = selectedSchemeIdx === 0 && apiReport?.rural_metrics?.daily_cost != null
+    ? apiReport.rural_metrics.daily_cost
+    : Math.round(monthlyEmi / 30);
+
+  const fallbackUnitEconomics = computeFallbackUnitEconomics({
+    tradeCategory: tradeKey || "tailor",
+    projectCost: projectCost > 0 ? projectCost : undefined,
+    availableMargin: marginNum > 0 ? marginNum : 20000,
+    monthlyEmi,
+    loanAmount,
+    moratoriumMonths,
+    schemeCode: activeMatchedScheme?.scheme_code,
+    schemeName: activeMatchedScheme?.scheme_name,
+    isWomen,
+    isScSt,
+    isRural: true,
+    competitorCount: resolvedCompetitorCount,
+    customSellingPrice,
+    homeBased: homeBasedSetup,
+    lang,
+  });
+
+  const isCustomEconActive = selectedSchemeIdx > 0 || customSellingPrice != null || homeBasedSetup;
+  const resolvedUnitEconomics = isCustomEconActive
+    ? (simulatedEconomics || fallbackUnitEconomics)
+    : (apiReport?.unit_economics || apiReport?.feasibility?.unit_economics || fallbackUnitEconomics);
+
+  const recalculateUnitEconomics = async (nextPrice = customSellingPrice, nextHomeBased = homeBasedSetup, nextScheme = activeMatchedScheme, nextEmi = monthlyEmi, nextLoan = loanAmount) => {
+    setEconSimLoading(true);
+    const activeMargin = marginNum > 0 ? marginNum : 20000;
+    const reqBody = {
+      trade_category: tradeKey || "tailor",
+      project_cost: projectCost > 0 ? projectCost : Math.round(activeMargin / 0.1),
+      available_margin: activeMargin,
+      monthly_emi: nextEmi,
+      loan_amount: nextLoan,
+      moratorium_months: nextScheme?.moratorium_months ?? moratoriumMonths,
+      scheme_code: nextScheme?.scheme_code ?? null,
+      scheme_name: nextScheme?.scheme_name ?? null,
+      is_women_entrepreneur: isWomen,
+      is_sc_st: isScSt,
+      is_rural: true,
+      competitor_count: resolvedCompetitorCount,
+      custom_selling_price: nextPrice,
+      home_based: nextHomeBased,
+      language: lang,
+    };
+    try {
+      const res = await fetch("http://localhost:8000/api/advisory/unit-economics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reqBody),
+      });
+      if (res.ok) {
+        const econData = await res.json();
+        setSimulatedEconomics(econData);
+        return;
+      }
+    } catch (err) {
+      // Graceful offline computation handled via fallbackUnitEconomics
+    } finally {
+      setEconSimLoading(false);
+    }
+    setSimulatedEconomics(
+      computeFallbackUnitEconomics({
+        tradeCategory: reqBody.trade_category,
+        projectCost: reqBody.project_cost,
+        availableMargin: reqBody.available_margin,
+        monthlyEmi: reqBody.monthly_emi,
+        loanAmount: reqBody.loan_amount,
+        moratoriumMonths: reqBody.moratorium_months,
+        schemeCode: reqBody.scheme_code,
+        schemeName: reqBody.scheme_name,
+        isWomen,
+        isScSt,
+        isRural: true,
+        competitorCount: resolvedCompetitorCount,
+        customSellingPrice: nextPrice,
+        homeBased: nextHomeBased,
+        lang,
+      })
+    );
+  };
+
+  useEffect(() => {
+    if (hasCalculated) {
+      recalculateUnitEconomics(customSellingPrice, homeBasedSetup, activeMatchedScheme, monthlyEmi, loanAmount);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchemeIdx, lang]);
 
   const handleAnalyze = async (e) => {
     if (e) e.preventDefault();
     unlockAudio(); // runs inside the user's tap, so the result can be spoken automatically later
     setLoading(true);
+    setSelectedSchemeIdx(0);
+    setSimulatedEconomics(null);
 
     const activeBlock = selectedBlock || BLOCK_CONFIG.patan;
     const activeBlockKey = blockKey || "patan";
@@ -856,6 +946,8 @@ export default function BusinessAdvisorPage() {
       is_greenfield: isGreenfield,
       annual_family_income: activeIncome,
       applicant_full_name: activeName,
+      custom_selling_price: customSellingPrice,
+      home_based: homeBasedSetup,
       language: lang,
     };
 
@@ -875,15 +967,15 @@ export default function BusinessAdvisorPage() {
             schemeCode: data?.best_scheme?.scheme_code || "PMMY_MAHILA_UDYAMI",
             loanAmount: data?.best_scheme?.loan_amount || loanAmount,
             monthlyEmi: data?.rural_metrics?.monthly_emi || monthlyEmi,
-            tradeCategory: tradeKey,
-            applicantName: applicantName
+            tradeCategory: activeTrade,
+            applicantName: activeName
           }));
           sessionStorage.setItem("sahay-profile-handoff", JSON.stringify({
-            fullName: fullName.split("(")[0].trim(),
-            margin: marginNum,
-            annualIncome: annualIncome,
-            blockKey: blockKey,
-            tradeCategory: tradeKey,
+            fullName: activeName,
+            margin: activeMargin,
+            annualIncome: activeIncome,
+            blockKey: activeBlockKey,
+            tradeCategory: activeTrade,
             isWomen: isWomen,
             isScSt: isScSt,
             isGreenfield: isGreenfield,
@@ -894,26 +986,34 @@ export default function BusinessAdvisorPage() {
         // Non-blocking sync with Sovereign Dossier Microservice
         try {
           const distCode = selectedBlock?.code ? `CG${selectedBlock.code}` : "CG409";
+          const computedLoanAmt = Number(data?.best_scheme?.loan_amount) || Number(loanAmount) || 180000;
+          const computedRatePct = data?.best_scheme?.effective_interest_rate != null
+            ? Number((data.best_scheme.effective_interest_rate * 100).toFixed(2))
+            : Number(data?.best_scheme?.interest_rate) || 8.5;
+          const computedMonthlyEmi = Number(data?.rural_metrics?.monthly_emi) || Number(monthlyEmi) || 3680;
+          const computedDailyBurden = Number(data?.rural_metrics?.daily_cost) || Number(dailyBurden) || 123;
+          const computedUnits = data?.rural_metrics?.units_needed || 2;
+          const computedCompetitors = data?.feasibility?.competitor_count ?? liveCompetition?.competitor_count ?? 0;
           const dossierReq = {
-            applicant_name: fullName.split("(")[0].trim(),
+            applicant_name: activeName || "Applicant",
             aadhaar_last4: "8921",
             district_code: distCode,
             block_name: selectedBlock?.name?.split("(")[0]?.trim() || "Patan",
-            trade_category: tradeKey,
-            loan_amount: Number(loanAmount) || 180000,
-            margin_amount: Number(marginNum) || 20000,
+            trade_category: activeTrade,
+            loan_amount: computedLoanAmt,
+            margin_amount: activeMargin,
             scheme_code: data?.best_scheme?.scheme_code || "PMMY_KISHORE",
             scheme_name: data?.best_scheme?.scheme_name || (lang === "en" ? "Pradhan Mantri Mudra Yojana (PMMY)" : "प्रधानमंत्री मुद्रा योजना (PMMY)"),
-            effective_interest_rate: Number(data?.best_scheme?.interest_rate) || 8.5,
-            monthly_emi: Number(data?.rural_metrics?.monthly_emi) || Number(monthlyEmi) || 3680,
-            daily_burden_inr: Number(data?.rural_metrics?.daily_burden_inr) || Number(dailyBurden) || 123,
-            daily_units_description: `${unitsNeeded || 2} / दिन (${tradeI18n?.unit || "इकाई"})`,
+            effective_interest_rate: computedRatePct,
+            monthly_emi: computedMonthlyEmi,
+            daily_burden_inr: computedDailyBurden,
+            daily_units_description: `${computedUnits} / दिन (${tradeI18n?.unit || "इकाई"})`,
             aadhaar_verified: true,
             pan_verified: true,
             passbook_verified: false,
             caste_verified: isScSt ? true : null,
             income_verified: null,
-            competitor_count: Number(competitorCount) || 2,
+            competitor_count: computedCompetitors,
             census_score: 8.4,
             allocated_branch_name: selectedBlock?.branchName || "भारतीय स्टेट बैंक (SBI) — पाटन मुख्य शाखा",
             allocated_branch_ifsc: selectedBlock?.ifsc || "SBIN0004021",
@@ -1007,8 +1107,8 @@ export default function BusinessAdvisorPage() {
     lang,
     intro: apiReport?.feasibility?.audio_script || null,
     isOffline: isOfflineEstimate,
-    competitorCount: apiReport?.feasibility?.competitor_count,
-    competitorIsLive: apiReport?.feasibility?.competitor_density_is_live,
+    competitorCount: resolvedCompetitorCount,
+    competitorIsLive: resolvedCompIsLive ?? true,
     strengths: swotStrengths,
     weaknesses: swotWeaknesses,
     opportunities: swotOpportunities,
@@ -1017,7 +1117,7 @@ export default function BusinessAdvisorPage() {
     pricingGuidance: apiReport?.feasibility?.pricing_guidance,
     projectCost,
     loanAmount,
-    schemeName: apiReport?.best_scheme?.scheme_name,
+    schemeName: getLocalizedSchemeName(apiReport?.best_scheme?.scheme_code, apiReport?.best_scheme?.scheme_name, lang),
     ratePercent: interestRate,
     tenureYears,
     moratoriumMonths: apiReport?.best_scheme?.moratorium_months,
@@ -1032,7 +1132,8 @@ export default function BusinessAdvisorPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 antialiased flex flex-col justify-between">
+    <div className="min-h-screen print:min-h-0 bg-[#f8fafc] print:bg-white text-slate-800 antialiased flex flex-col justify-between print:block">
+      <div className={(slipModalOpen || feasibilityModalOpen) ? "print:hidden" : ""}>
       {/* Top Standardized Header Navigation with Language Sync */}
       <Navbar activePage="business-advisor" lang={lang} setLang={handleSetLang} />
 
@@ -1119,6 +1220,7 @@ export default function BusinessAdvisorPage() {
                   onClick={() => {
                     setViewMode("banker");
                     if (hasCalculated) {
+                      setWizardStep(3);
                       setTimeout(() => {
                         const slipEl = document.getElementById("banker-slip-card");
                         if (slipEl) slipEl.scrollIntoView({ behavior: "smooth" });
@@ -1174,7 +1276,7 @@ export default function BusinessAdvisorPage() {
                     available_margin: "the amount of money in rupees the person has available as their own capital/margin to invest, as a plain number (e.g. 50000); null if not mentioned",
                     annual_income: "the annual gross family income in rupees, as a plain number (e.g. 200000 for 2 lakh); null if not mentioned",
                     block: "one of exactly: patan, dhamdha, durg_rural, arang — whichever village/block the person mentions; null if none is clearly mentioned",
-                    trade_category: "one of exactly: tailor, dairy, retail, vegetable_vendor, beauty_parlour, electronics_repair, welding_fabrication, carpentry, textiles, food_processing, poultry, handicrafts, incense_craft — closest match to the business they want to start; null if unclear",
+                    trade_category: "one of exactly: tailor, dairy, retail, vegetable_vendor, beauty_parlour, electronics_repair, carpentry, food_processing — closest match to the business they want to start; null if unclear",
                     is_women: "true if the speaker identifies as a woman/female, false if a man/male, null if unclear",
                     is_sc_st: "true if the speaker says they belong to SC or ST category, false if general/OBC, null if not mentioned",
                     is_greenfield: "true if this is a brand-new business/venture, false if expanding an existing one, null if unclear",
@@ -1184,9 +1286,7 @@ export default function BusinessAdvisorPage() {
                     const VALID_BLOCKS = ["patan", "dhamdha", "durg_rural", "arang"];
                     const VALID_TRADES = [
                       "tailor", "dairy", "retail", "vegetable_vendor",
-                      "beauty_parlour", "electronics_repair", "welding_fabrication",
-                      "carpentry", "textiles", "food_processing", "poultry",
-                      "handicrafts", "incense_craft"
+                      "beauty_parlour", "electronics_repair", "carpentry", "food_processing"
                     ];
                     if (values.full_name && typeof values.full_name === "string" && values.full_name.trim()) {
                       setFullName(values.full_name.trim());
@@ -1574,10 +1674,34 @@ export default function BusinessAdvisorPage() {
                     {t.resultsHeading}
                   </h3>
                 </div>
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1 self-start sm:self-auto">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  {t.enginesActive}
-                </span>
+                <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                  <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    {t.enginesActive}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSlipModalOpen(false);
+                      setFeasibilityModalOpen(true);
+                    }}
+                    className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-full shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">print</span>
+                    <span>{lang === "en" ? "Feasibility Report" : lang === "mr" ? "व्यवहार्यता अहवाल" : lang === "ta" ? "சாத்தியக்கூறு அறிக்கை" : "व्यवहार्यता रिपोर्ट (Print)"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeasibilityModalOpen(false);
+                      setSlipModalOpen(true);
+                    }}
+                    className="px-3.5 py-1.5 bg-[#d95c2e] hover:bg-[#b84a20] text-white text-xs font-bold rounded-full shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">receipt_long</span>
+                    <span>{lang === "en" ? "Bank Slip" : lang === "mr" ? "बँक स्लिप" : lang === "ta" ? "வங்கி ரசீது" : "बैंक पर्ची (Bank Slip)"}</span>
+                  </button>
+                </div>
               </div>
 
               {/* CARD 1: Vernacular Audio Advisory Player */}
@@ -1661,229 +1785,415 @@ export default function BusinessAdvisorPage() {
               {/* WIZARD STEP 1: FEASIBILITY & MARKET GROUNDING                      */}
               {/* =================================================================== */}
               {wizardStep === 1 && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+                <div className="flex flex-col gap-6 sm:gap-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
 
-                  {/* Left Column (7 Cols): Demographic & Market Feasibility */}
-                  <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col gap-6">
-                    {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold border border-[#fed7aa] flex-shrink-0">
-                          <span className="material-symbols-outlined text-[24px]">query_stats</span>
-                        </div>
-                        <div>
-                          <h4 className="text-lg sm:text-xl font-bold text-slate-900">
-                            {t.demoCardTitle}
-                          </h4>
-                          <p className="text-xs text-slate-500">{t.demoSource}</p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-full border border-emerald-200 self-start sm:self-auto">
-                        {t.liveVerified}
-                      </span>
-                    </div>
-
-                    {/* Competitor Summary Banner */}
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
-                          {t.competitorDensityLabel}
-                        </span>
-                        <p className="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">
-                          {apiReport?.feasibility?.competitor_count !== undefined
-                            ? `${apiReport.feasibility.competitor_count} ${lang === "en" ? "outlets within 5km" : "दुकानें / 5 किमी परिधि में"}`
-                            : lang === "en" ? "4 outlets within 5km" : "4 दुकानें / 5 किमी परिधि में"}
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 bg-amber-50 text-amber-800 text-xs font-bold rounded-full border border-amber-200 self-start sm:self-auto">
-                        {t.moderateCompBadge}
-                      </span>
-                    </div>
-
-                    {/* Live Google Maps Competitor Radar */}
-                    <div className="w-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
-                      <CompetitorMap
-                        lat={selectedBlock.lat}
-                        lon={selectedBlock.lon}
-                        blockName={selectedBlock.name}
-                        tradeTitle={tradeI18n.title}
-                        tradeKey={tradeKey}
-                        competitorCount={apiReport?.feasibility?.competitor_count || 4}
-                        competitors={apiReport?.feasibility?.competitors}
-                        branchInfo={{
-                          name: selectedBlock.branchName,
-                          ifsc: selectedBlock.ifsc,
-                          lat: selectedBlock.lat + 0.005,
-                          lon: selectedBlock.lon + 0.004,
-                        }}
-                        lang={lang}
-                      />
-                    </div>
-
-                    {/* COLLAPSIBLE ACCORDION: Census 2011 Demographics */}
-                    {/* Covers detailed tables so initial view is clean and concise */}
-                    <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-                      <button
-                        type="button"
-                        onClick={() => setShowCensusDetails(!showCensusDetails)}
-                        className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
-                      >
-                        <span className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[#d95c2e] text-[18px]">demography</span>
-                          <span>{lang === "en" ? "View Detailed Census 2011 Demographics" : "विस्तृत जनगणना 2011 सांख्यिकी देखें"}</span>
-                        </span>
-                        <div className="flex items-center gap-1 text-xs font-bold text-slate-600">
-                          <span>{showCensusDetails ? (lang === "en" ? "Hide" : "छुपाएं") : (lang === "en" ? "Expand" : "देखें")}</span>
-                          <span className="material-symbols-outlined text-[18px]">
-                            {showCensusDetails ? "expand_less" : "expand_more"}
+                    {/* Left Column (7 Cols): Demographic & Market Feasibility */}
+                    <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+                      <div className="flex flex-col gap-6">
+                        {/* Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold border border-[#fed7aa] flex-shrink-0">
+                              <span className="material-symbols-outlined text-[24px]">query_stats</span>
+                            </div>
+                            <div>
+                              <h4 className="text-lg sm:text-xl font-bold text-slate-900">
+                                {t.demoCardTitle}
+                              </h4>
+                              <p className="text-xs text-slate-500">{t.demoSource}</p>
+                            </div>
+                          </div>
+                          <span className="px-3 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-full border border-emerald-200 self-start sm:self-auto">
+                            {t.liveVerified}
                           </span>
                         </div>
-                      </button>
 
-                      {showCensusDetails && (
-                        <div className="p-4 sm:p-5 bg-white border-t border-slate-200 grid grid-cols-2 gap-3">
-                          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                            <span className="text-xs font-bold text-slate-500 block uppercase">{selectedBlock.name.split(" ")[0]} {t.totalPopLabel}</span>
-                            <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.totalPop}</span>
-                            <span className="text-[11px] text-slate-500">{t.totalPopSub}</span>
+                        {/* Competitor Summary Banner (Live OpenStreetMap Overpass / Nominatim) */}
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div>
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+                              {t.competitorDensityLabel}
+                            </span>
+                            <p className="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">
+                              {liveCompLoading
+                                ? (lang === "en" ? "Checking live nearby shops..." : "लाइव स्थानीय दुकानें खोजी जा रही हैं...")
+                                : `${resolvedCompetitorCount} ${lang === "en" ? `live outlets (${resolvedCompRadiusKm}km)` : `लाइव दुकानें (${resolvedCompRadiusKm} किमी परिधि)`}`}
+                            </p>
+                            <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
+                              {resolvedCompSource}
+                            </span>
                           </div>
-                          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                            <span className="text-xs font-bold text-slate-500 block uppercase">{t.femalePopLabel}</span>
-                            <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.femalePop}</span>
-                            <span className="text-[11px] text-emerald-700 font-semibold">{t.femalePopSub}</span>
-                          </div>
-                          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                            <span className="text-xs font-bold text-slate-500 block uppercase">{t.scStRatioLabel}</span>
-                            <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.scStRatio}</span>
-                            <span className="text-[11px] text-slate-500">{t.scStRatioSub}</span>
-                          </div>
-                          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                            <span className="text-xs font-bold text-slate-500 block uppercase">{t.femaleWorkforceLabel}</span>
-                            <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.femaleWorkforce}</span>
-                            <span className="text-[11px] text-emerald-700 font-semibold">{t.femaleWorkforceSub}</span>
-                          </div>
-                          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
-                            <span className="text-xs font-bold text-slate-500 block uppercase">{t.dominantEconLabel}</span>
-                            <span className="text-sm font-bold text-slate-800 block mt-0.5">{selectedBlock.dominantEcon}</span>
+                          <div className="flex items-center gap-2 self-start sm:self-auto">
+                            <span className={`px-3 py-1 text-xs font-bold rounded-full border ${
+                              resolvedCompIsLive === false
+                                ? "bg-red-50 text-red-700 border-red-200"
+                                : resolvedCompetitorCount <= 2
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                  : "bg-amber-50 text-amber-800 border-amber-200"
+                            }`}>
+                              {resolvedCompIsLive === false
+                                ? (lang === "en" ? "Offline / Unreachable" : "ऑफलाइन / उपलब्ध नहीं")
+                                : t.moderateCompBadge}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => fetchLiveCompetition(selectedBlock, tradeKey || "retail")}
+                              disabled={liveCompLoading}
+                              className="px-2.5 py-1 text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg cursor-pointer transition-colors"
+                            >
+                              {liveCompLoading ? "..." : (lang === "en" ? "Refresh" : "रिफ्रेश")}
+                            </button>
                           </div>
                         </div>
-                      )}
+
+                        {/* Live Google Maps Competitor Radar */}
+                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
+                          <CompetitorMap
+                            lat={selectedBlock.lat}
+                            lon={selectedBlock.lon}
+                            blockName={selectedBlock.name}
+                            tradeTitle={tradeI18n.title}
+                            tradeKey={tradeKey}
+                            competitorCount={resolvedCompetitorCount}
+                            competitors={resolvedCompetitors}
+                            effectiveRadiusKm={resolvedCompRadiusKm}
+                            isLive={resolvedCompIsLive}
+                            dataSource={resolvedCompSource}
+                            branchInfo={{
+                              name: selectedBlock.branchName,
+                              ifsc: selectedBlock.ifsc,
+                              lat: selectedBlock.lat + 0.005,
+                              lon: selectedBlock.lon + 0.004,
+                            }}
+                            lang={lang}
+                          />
+                        </div>
+
+                        {/* COLLAPSIBLE ACCORDION: Census 2011 Demographics */}
+                        <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                          <button
+                            type="button"
+                            onClick={() => setShowCensusDetails(!showCensusDetails)}
+                            className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
+                          >
+                            <span className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+                              <span className="material-symbols-outlined text-[#d95c2e] text-[18px]">demography</span>
+                              <span>{lang === "en" ? "View Detailed Census 2011 Demographics" : "विस्तृत जनगणना 2011 सांख्यिकी देखें"}</span>
+                            </span>
+                            <div className="flex items-center gap-1 text-xs font-bold text-slate-600">
+                              <span>{showCensusDetails ? (lang === "en" ? "Hide" : "छुपाएं") : (lang === "en" ? "Expand" : "देखें")}</span>
+                              <span className="material-symbols-outlined text-[18px]">
+                                {showCensusDetails ? "expand_less" : "expand_more"}
+                              </span>
+                            </div>
+                          </button>
+
+                          {showCensusDetails && (
+                            <div className="p-4 sm:p-5 bg-white border-t border-slate-200 grid grid-cols-2 gap-3">
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                <span className="text-xs font-bold text-slate-500 block uppercase">{selectedBlock.name.split(" ")[0]} {t.totalPopLabel}</span>
+                                <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.totalPop}</span>
+                                <span className="text-[11px] text-slate-500">{t.totalPopSub}</span>
+                              </div>
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                <span className="text-xs font-bold text-slate-500 block uppercase">{t.femalePopLabel}</span>
+                                <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.femalePop}</span>
+                                <span className="text-[11px] text-emerald-700 font-semibold">{t.femalePopSub}</span>
+                              </div>
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                <span className="text-xs font-bold text-slate-500 block uppercase">{t.scStRatioLabel}</span>
+                                <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.scStRatio}</span>
+                                <span className="text-[11px] text-slate-500">{t.scStRatioSub}</span>
+                              </div>
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                <span className="text-xs font-bold text-slate-500 block uppercase">{t.femaleWorkforceLabel}</span>
+                                <span className="text-lg font-extrabold text-slate-900 block">{selectedBlock.femaleWorkforce}</span>
+                                <span className="text-[11px] text-emerald-700 font-semibold">{t.femaleWorkforceSub}</span>
+                              </div>
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                                <span className="text-xs font-bold text-slate-500 block uppercase">{t.dominantEconLabel}</span>
+                                <span className="text-sm font-bold text-slate-800 block mt-0.5">{selectedBlock.dominantEcon}</span>
+                                <span className="text-[11px] text-[#845400] font-semibold block mt-1">
+                                  Make in India ODOP: {lang === "en" ? selectedBlock.odopProductEn : selectedBlock.odopProduct} • AIKosh Udyam MSMEs: {selectedBlock.udyamDistrictMsmes}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="pt-2 text-right text-xs font-bold text-slate-600 border-t border-slate-100">
+                        {t.demoScore}
+                      </div>
                     </div>
 
-                    <div className="pt-2 text-right text-xs font-bold text-slate-600">
-                      {t.demoScore}
+                    {/* Right Column (5 Cols): Pricing Guidance & Market Viability Snapshot */}
+                    <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+                      <div className="flex flex-col gap-5">
+                        {/* Header */}
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold border border-[#fed7aa] flex-shrink-0">
+                              <span className="material-symbols-outlined text-[24px]">price_change</span>
+                            </div>
+                            <div>
+                              <h4 className="text-lg sm:text-xl font-bold text-slate-900">
+                                {t.pricingBenchmarkLabel}
+                              </h4>
+                              <p className="text-xs text-slate-500">{t.overallRating}</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Pricing guidance box */}
+                        <div className="p-5 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[#d95c2e]">
+                              {lang === "en" ? "Standard Service Rate" : "अनुशंसित सेवा दर"}
+                            </span>
+                            <span className="text-base sm:text-lg font-black text-[#d95c2e] bg-white px-3 py-1 rounded-lg border border-amber-200">
+                              {apiReport?.feasibility?.pricing_guidance || tradeI18n.rate}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            <strong>{t.opportunitySummaryLabel}</strong>{" "}
+                            {apiReport?.feasibility?.opportunity_analysis ||
+                              (lang === "en"
+                                ? `${selectedBlock.name} exhibits surplus demand for ${tradeI18n.title}. Enterprise can comfortably achieve 40–48% gross operating margins on standard pricing.`
+                                : `${selectedBlock.name} में ${tradeI18n.title} का शुद्ध बाजार अधिशेष मौजूद है। निर्धारित मूल्य संरचना पर इकाई 40–48% सकल मार्जिन अर्जित कर सकती है।`)}
+                          </p>
+                        </div>
+
+                        {/* 2x2 Key Viability Snapshot */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                              {lang === "en" ? "Target Block Pop." : "लक्षित ब्लॉक आबादी"}
+                            </span>
+                            <strong className="text-base sm:text-lg font-extrabold text-slate-900 block mt-0.5">
+                              {selectedBlock.totalPop}
+                            </strong>
+                          </div>
+                          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                              {lang === "en" ? "Female Workforce" : "महिला कार्यबल"}
+                            </span>
+                            <strong className="text-base sm:text-lg font-extrabold text-emerald-700 block mt-0.5">
+                              {selectedBlock.femaleWorkforce}
+                            </strong>
+                          </div>
+                          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                              {lang === "en" ? `${resolvedCompRadiusKm}km Competitors` : `${resolvedCompRadiusKm} किमी प्रतिस्पर्धी`}
+                            </span>
+                            <strong className="text-base sm:text-lg font-extrabold text-slate-900 block mt-0.5">
+                              {resolvedCompetitorCount} {lang === "en" ? "Shops" : "दुकानें"}
+                            </strong>
+                          </div>
+                          <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
+                              {lang === "en" ? "Viability Score" : "व्यवहार्यता स्कोर"}
+                            </span>
+                            <strong className="text-base sm:text-lg font-extrabold text-emerald-900 block mt-0.5">
+                              8.4 / 10 (A)
+                            </strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Print Feasibility Report CTA */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSlipModalOpen(false);
+                          setFeasibilityModalOpen(true);
+                        }}
+                        className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">print</span>
+                        <span>
+                          {lang === "en"
+                            ? "Print Business Feasibility Report"
+                            : lang === "mr"
+                              ? "व्यवसाय व्यवहार्यता अहवाल प्रिंट करा"
+                              : lang === "ta"
+                                ? "வணிக சாத்தியக்கூறு அறிக்கை அச்சிடுக"
+                                : "व्यवसाय व्यवहार्यता रिपोर्ट प्रिंट करें"}
+                        </span>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Right Column (5 Cols): Pricing Guidance & Collapsible SWOT */}
-                  <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col gap-6">
-                    {/* Header */}
-                    <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  {/* FULL-WIDTH 2x2 SWOT ANALYSIS MATRIX CARD */}
+                  <div className="w-full bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold border border-[#fed7aa] flex-shrink-0">
-                          <span className="material-symbols-outlined text-[24px]">price_change</span>
+                          <span className="material-symbols-outlined text-[24px]">grid_view</span>
                         </div>
                         <div>
                           <h4 className="text-lg sm:text-xl font-bold text-slate-900">
-                            {t.pricingBenchmarkLabel}
+                            {t.swotCardTitle}
                           </h4>
-                          <p className="text-xs text-slate-500">{t.overallRating}</p>
+                          <p className="text-xs text-slate-500">
+                            {lang === "en"
+                              ? `Structured 4-quadrant field assessment for ${tradeI18n.title} in ${selectedBlock.name}`
+                              : `${selectedBlock.name} में ${tradeI18n.title} हेतु 4-चतुर्थांश (SWOT) क्षेत्रीय मूल्यांकन`}
+                          </p>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Pricing guidance box */}
-                    <div className="p-5 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-col gap-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#d95c2e]">
-                          {lang === "en" ? "Standard Service Rate" : "अनुशंसित सेवा दर"}
-                        </span>
-                        <span className="text-base sm:text-lg font-black text-[#d95c2e] bg-white px-3 py-1 rounded-lg border border-amber-200">
-                          {apiReport?.feasibility?.pricing_guidance || tradeI18n.rate}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        <strong>{t.opportunitySummaryLabel}</strong> {selectedBlock.name} {lang === "en" ? `exhibits surplus demand for ${tradeI18n.title}. Enterprise can comfortably achieve 40-48% gross operating margins on standard pricing.` : `में ${tradeI18n.title} का शुद्ध बाजार अधिशेष मौजूद है। निर्धारित मूल्य संरचना पर इकाई 40-48% सकल मार्जिन अर्जित कर सकती है।`}
-                      </p>
-                    </div>
-
-                    {/* COLLAPSIBLE ACCORDION: Field Reality SWOT Matrix */}
-                    {/* Keeps dense bullet text inside an accordion */}
-                    <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-                      <button
-                        type="button"
-                        onClick={() => setShowSwotDetails(!showSwotDetails)}
-                        className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
-                      >
-                        <span className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[#d95c2e] text-[18px]">grid_view</span>
-                          <span>{t.swotCardTitle}</span>
-                        </span>
-                        <div className="flex items-center gap-1 text-xs font-bold text-slate-600">
-                          <span>{showSwotDetails ? (lang === "en" ? "Hide" : "छुपाएं") : (lang === "en" ? "View Matrix" : "मैट्रिक्स देखें")}</span>
+                      <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSlipModalOpen(false);
+                            setFeasibilityModalOpen(true);
+                          }}
+                          className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">print</span>
+                          <span>{lang === "en" ? "Print Report" : "रिपोर्ट प्रिंट करें"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowSwotDetails(!showSwotDetails)}
+                          className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{showSwotDetails ? (lang === "en" ? "Collapse" : "छुपाएं") : (lang === "en" ? "Expand" : "देखें")}</span>
                           <span className="material-symbols-outlined text-[18px]">
                             {showSwotDetails ? "expand_less" : "expand_more"}
                           </span>
-                        </div>
-                      </button>
-
-                      {showSwotDetails && (
-                        <div className="p-4 sm:p-5 bg-white border-t border-slate-200 flex flex-col gap-3">
-                          {/* Strengths */}
-                          <div className="p-3 rounded-lg bg-emerald-50/60 border border-emerald-200 flex flex-col gap-1">
-                            <span className="text-xs font-bold text-emerald-900 flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[16px] text-emerald-700">trending_up</span>
-                              <span>{t.strengthTitle}</span>
-                            </span>
-                            <ul className="text-xs text-slate-700 list-disc list-inside space-y-0.5">
-                              {swotStrengths.slice(0, 3).map((item, idx) => (
-                                <li key={idx}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          {/* Weaknesses */}
-                          <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200 flex flex-col gap-1">
-                            <span className="text-xs font-bold text-amber-900 flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[16px] text-amber-700">warning</span>
-                              <span>{t.weaknessTitle}</span>
-                            </span>
-                            <ul className="text-xs text-slate-700 list-disc list-inside space-y-0.5">
-                              {swotWeaknesses.slice(0, 3).map((item, idx) => (
-                                <li key={idx}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          {/* Opportunities */}
-                          <div className="p-3 rounded-lg bg-blue-50/60 border border-blue-200 flex flex-col gap-1">
-                            <span className="text-xs font-bold text-blue-900 flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[16px] text-blue-700">rocket_launch</span>
-                              <span>{t.opportunityTitle}</span>
-                            </span>
-                            <ul className="text-xs text-slate-700 list-disc list-inside space-y-0.5">
-                              {swotOpportunities.slice(0, 3).map((item, idx) => (
-                                <li key={idx}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          {/* Threats */}
-                          <div className="p-3 rounded-lg bg-red-50/60 border border-red-200 flex flex-col gap-1">
-                            <span className="text-xs font-bold text-red-900 flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[16px] text-red-700">shield</span>
-                              <span>{t.threatTitle}</span>
-                            </span>
-                            <ul className="text-xs text-slate-700 list-disc list-inside space-y-0.5">
-                              {swotThreats.slice(0, 3).map((item, idx) => (
-                                <li key={idx}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      )}
+                        </button>
+                      </div>
                     </div>
+
+                    {showSwotDetails && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        {/* S: Strengths */}
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5 flex flex-col gap-3 border-t-4 border-t-emerald-500">
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/70">
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-2xs">
+                                S
+                              </span>
+                              <span className="text-sm sm:text-base font-bold text-emerald-950 flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[18px] text-emerald-700">trending_up</span>
+                                <span>{t.strengthTitle}</span>
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              {lang === "en" ? "Internal • Positive" : "आंतरिक • सकारात्मक"}
+                            </span>
+                          </div>
+                          <ul className="space-y-2.5">
+                            {swotStrengths.slice(0, 4).map((item, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 flex-shrink-0"></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* W: Weaknesses */}
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 flex flex-col gap-3 border-t-4 border-t-amber-500">
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-amber-200/70">
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-7 h-7 rounded-lg bg-amber-600 text-white font-black text-xs flex items-center justify-center shadow-2xs">
+                                W
+                              </span>
+                              <span className="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[18px] text-amber-700">warning</span>
+                                <span>{t.weaknessTitle}</span>
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                              {lang === "en" ? "Internal • Challenge" : "आंतरिक • चुनौती"}
+                            </span>
+                          </div>
+                          <ul className="space-y-2.5">
+                            {swotWeaknesses.slice(0, 4).map((item, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-600 flex-shrink-0"></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* O: Opportunities */}
+                        <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-5 flex flex-col gap-3 border-t-4 border-t-blue-500">
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-blue-200/70">
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center shadow-2xs">
+                                O
+                              </span>
+                              <span className="text-sm sm:text-base font-bold text-blue-950 flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[18px] text-blue-700">rocket_launch</span>
+                                <span>{t.opportunityTitle}</span>
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                              {lang === "en" ? "External • Growth" : "बाह्य • विकास"}
+                            </span>
+                          </div>
+                          <ul className="space-y-2.5">
+                            {swotOpportunities.slice(0, 4).map((item, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-600 flex-shrink-0"></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* T: Threats */}
+                        <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 flex flex-col gap-3 border-t-4 border-t-rose-500">
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-rose-200/70">
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-7 h-7 rounded-lg bg-rose-600 text-white font-black text-xs flex items-center justify-center shadow-2xs">
+                                T
+                              </span>
+                              <span className="text-sm sm:text-base font-bold text-rose-950 flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[18px] text-rose-700">shield</span>
+                                <span>{t.threatTitle}</span>
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                              {lang === "en" ? "External • Risk" : "बाह्य • जोखिम"}
+                            </span>
+                          </div>
+                          <ul className="space-y-2.5">
+                            {swotThreats.slice(0, 4).map((item, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-600 flex-shrink-0"></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
                   </div>
+
+                  {/* KVIC / PMFME / NABARD Setup Cost, Pricing & Break-Even Analysis Card */}
+                  <BusinessEconomicsCard
+                    economics={resolvedUnitEconomics}
+                    lang={lang}
+                    homeBased={homeBasedSetup}
+                    customPrice={customSellingPrice}
+                    simulating={econSimLoading}
+                    onPriceChange={(val) => {
+                      setCustomSellingPrice(val);
+                      recalculateUnitEconomics(val, homeBasedSetup);
+                    }}
+                    onHomeBasedChange={(val) => {
+                      setHomeBasedSetup(val);
+                      recalculateUnitEconomics(customSellingPrice, val);
+                    }}
+                  />
                 </div>
               )}
 
@@ -1893,7 +2203,7 @@ export default function BusinessAdvisorPage() {
               {wizardStep === 2 && (
                 <div className="w-full bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col gap-6">
 
-                  {/* Header & Scheme Title */}
+                  {/* Header & Active Scheme Summary */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -1905,13 +2215,17 @@ export default function BusinessAdvisorPage() {
                         </span>
                       </div>
                       <h4 className="text-xl sm:text-2xl font-bold text-slate-900">
-                        {apiReport?.best_scheme?.scheme_name || (lang === "en" ? "Pradhan Mantri Mudra Yojana (PMMY) — Kishore Category / Women Entrepreneur" : "प्रधानमंत्री मुद्रा योजना (PMMY) — किशोर श्रेणी / महिला उद्यमी")}
+                        {getLocalizedSchemeName(
+                          activeMatchedScheme?.scheme_code,
+                          activeMatchedScheme?.scheme_name || (lang === "en" ? "Pradhan Mantri Mudra Yojana (PMMY)" : "प्रधानमंत्री मुद्रा योजना (PMMY)"),
+                          lang
+                        )}
                       </h4>
-                      {apiReport?.best_scheme?.subsidy_text && (
+                      {activeMatchedScheme?.subsidy_text && (
                         <div className="flex items-center gap-2 pt-1">
                           <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5 shadow-2xs">
                             <span className="material-symbols-outlined text-[15px]">redeem</span>
-                            <span>{apiReport.best_scheme.subsidy_text}</span>
+                            <span>{getLocalizedSubsidyText(activeMatchedScheme.scheme_code, activeMatchedScheme.subsidy_text, lang)}</span>
                           </span>
                         </div>
                       )}
@@ -1932,6 +2246,98 @@ export default function BusinessAdvisorPage() {
                       </span>
                     </div>
                   )}
+
+                  {/* Selectable Matched Scheme Cards (Eligibility & Official Docs shown ONLY for selected card) */}
+                  <div className="flex flex-col gap-3.5">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
+                      <span>
+                        {lang === "en"
+                          ? "Matched Government Schemes (Click a scheme to view official eligibility & required documents)"
+                          : lang === "mr"
+                            ? "जुळणाऱ्या शासकीय योजना (पात्रता व आवश्यक कागदपत्रे पाहण्यासाठी योजना निवडा)"
+                            : lang === "ta"
+                              ? "பொருத்தமான அரசு திட்டங்கள் (தகுதி & ஆவணங்களைக் காண தேர்ந்தெடுக்கவும்)"
+                              : "पात्र सरकारी योजनाएँ (आधिकारिक पात्रता व आवश्यक दस्तावेज़ देखने हेतु योजना चुनें)"}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                        {matchedSchemesList.length} {lang === "en" ? "Matched" : "उपलब्ध"}
+                      </span>
+                    </div>
+
+                    {matchedSchemesList.map((schemeObj, idx) => {
+                      const isSelected = selectedSchemeIdx === idx;
+                      const displaySchemeName = getLocalizedSchemeName(
+                        schemeObj.scheme_code,
+                        schemeObj.scheme_name,
+                        lang
+                      );
+                      const displaySubsidy = schemeObj.subsidy_text
+                        ? getLocalizedSubsidyText(schemeObj.scheme_code, schemeObj.subsidy_text, lang)
+                        : null;
+                      return (
+                        <div
+                          key={schemeObj.scheme_code || idx}
+                          onClick={() => setSelectedSchemeIdx(idx)}
+                          className={`p-4 sm:p-5 rounded-xl cursor-pointer transition-all border flex flex-col gap-3 ${
+                            isSelected
+                              ? "bg-[#fffaf5] border-2 border-[#d95c2e] shadow-sm"
+                              : "bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-slate-100/60"
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                                idx === 0
+                                  ? "bg-[#d95c2e] text-white"
+                                  : "bg-slate-200 text-slate-800"
+                              }`}>
+                                {idx === 0
+                                  ? (lang === "en" ? "Recommended #1" : "प्रमुख अनुशंसा #1")
+                                  : `${lang === "en" ? "Option" : "विकल्प"} #${idx + 1}`}
+                              </span>
+                              <span className="text-xs font-bold text-[#d95c2e] bg-white px-2.5 py-0.5 rounded-full border border-[#fed7aa] tabular-nums">
+                                {((schemeObj.effective_interest_rate ?? interestRate / 100) * 100).toFixed(2)}% p.a.
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              className={`px-3.5 py-1 rounded-lg font-bold text-xs transition-all flex items-center gap-1 ${
+                                isSelected
+                                  ? "bg-[#d95c2e] text-white"
+                                  : "bg-white border border-slate-300 text-slate-700"
+                              }`}
+                            >
+                              {isSelected && <span className="material-symbols-outlined text-[14px]">check</span>}
+                              <span>
+                                {isSelected
+                                  ? (lang === "en" ? "Selected" : "चयनित")
+                                  : (lang === "en" ? "Select Scheme" : "योजना चुनें")}
+                              </span>
+                            </button>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                              <h5 className="text-base sm:text-lg font-bold text-slate-900">{displaySchemeName}</h5>
+                              {displaySubsidy && (
+                                <p className="text-xs text-emerald-800 font-semibold mt-0.5">{displaySubsidy}</p>
+                              )}
+                            </div>
+                            <div className="text-left sm:text-right flex-shrink-0">
+                              <span className="text-xs text-slate-500 block">{t.sanctionedLoanLabel}</span>
+                              <strong className="text-base font-black text-slate-900 tabular-nums">
+                                ₹ {(schemeObj.loan_amount || loanAmount).toLocaleString("en-IN")}
+                              </strong>
+                            </div>
+                          </div>
+
+                          {/* Official Eligibility & Required Documents — visible ONLY when selected */}
+                          <SchemeRequirementsBlock scheme={schemeObj} isSelected={isSelected} lang={lang} />
+                        </div>
+                      );
+                    })}
+                  </div>
 
                   {/* 4 Stats Grid */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -2109,78 +2515,29 @@ export default function BusinessAdvisorPage() {
                       </div>
                     </div>
 
-                    {/* CARD 6: Document Readiness Checklist (6 Cols) */}
-                    <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
-                      <div className="flex flex-col gap-4">
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold border border-[#fed7aa] flex-shrink-0">
-                              <span className="material-symbols-outlined text-[24px]">verified</span>
-                            </div>
-                            <div>
-                              <h4 className="text-lg sm:text-xl font-bold text-slate-900">
-                                {t.docReadinessHeading}
-                              </h4>
-                              <p className="text-xs text-slate-500">{t.docReadyAlert}</p>
-                            </div>
-                          </div>
-                          <span className="px-3 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-full border border-emerald-200">
-                            {t.docReadyBadge}
-                          </span>
-                        </div>
+                    {/* CARD 6: Dynamic Document Readiness Checklist for Selected Scheme */}
+                    {(() => {
+                      const localizedMatched = localizeSchemeOffer(activeMatchedScheme, lang);
+                      return (
+                        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+                          <SchemeDocumentChecklist
+                            scheme={localizedMatched}
+                            lang={lang}
+                            variant="card"
+                            title={t.docReadinessHeading}
+                            verifiedDigiCodes={verifiedDigiCodes}
+                            onSyncDigiLocker={() => setDigilockerModalOpen(true)}
+                            showProgressBar={true}
+                          />
 
-                        {/* Checklist items */}
-                        <div className="flex flex-col gap-2.5">
-                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2.5">
-                              <span className="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
-                              <div>
-                                <strong className="text-slate-900 block">{t.aadhaarLabel}</strong>
-                                <span className="text-slate-500 text-[11px]">{t.aadhaarSub}</span>
-                              </div>
-                            </div>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px] border border-emerald-200">VALID</span>
-                          </div>
-
-                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2.5">
-                              <span className="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
-                              <div>
-                                <strong className="text-slate-900 block">{t.panLabel}</strong>
-                                <span className="text-slate-500 text-[11px]">{t.panSub}</span>
-                              </div>
-                            </div>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px] border border-emerald-200">MATCHED</span>
-                          </div>
-
-                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2.5">
-                              <span className="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
-                              <div>
-                                <strong className="text-slate-900 block">{t.passbookLabel}</strong>
-                                <span className="text-slate-500 text-[11px]">{t.passbookSub}</span>
-                              </div>
-                            </div>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px] border border-emerald-200">ACTIVE</span>
-                          </div>
-
-                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2.5">
-                              <span className="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
-                              <div>
-                                <strong className="text-slate-900 block">{t.udyamLabel}</strong>
-                                <span className="text-slate-500 text-[11px]">UDYAM-CG-08-0049182</span>
-                              </div>
-                            </div>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px] border border-emerald-200">VERIFIED</span>
+                          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-right text-xs font-bold text-slate-600">
+                            {verifiedDigiCodes.length > 0
+                              ? (lang === "en" ? "DigiLocker records synced — bring Bank Verification documents to branch" : "DigiLocker दस्तावेज़ सत्यापित — शेष कागज़ बैंक शाखा में ले जाएँ")
+                              : (lang === "en" ? "Sync DigiLocker records or carry physical proofs to branch" : "DigiLocker दस्तावेज़ जोड़ें या शेष कागज़ बैंक शाखा में ले जाएँ")}
                           </div>
                         </div>
-                      </div>
-
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-right text-xs font-bold text-slate-600">
-                        {t.ocrMismatchZero}
-                      </div>
-                    </div>
+                      );
+                    })()}
                   </div>
 
                   {/* CARD 7: Banker Credit Appraisal Slip View */}
@@ -2211,7 +2568,7 @@ export default function BusinessAdvisorPage() {
                     <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
                         <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">{t.borrowerLabel}</span>
-                        <strong className="text-base text-slate-900 block mt-0.5">{fullName.split("(")[0].trim()}</strong>
+                        <strong className="text-base text-slate-900 block mt-0.5">{fullName.split("(")[0].trim() || (lang === "en" ? "Applicant" : "आवेदक")}</strong>
                         <span className="text-xs text-slate-500">{selectedBlock.name}, {selectedBlock.district}</span>
                       </div>
 
@@ -2249,93 +2606,34 @@ export default function BusinessAdvisorPage() {
                           : `यह सारांश ${selectedBlock.name} ब्लॉक में ${tradeI18n.title} व्यवसाय हेतु अनुमानित आंकड़े दर्शाता है। अंतिम ऋण स्वीकृति, शर्तें व राशि केवल संबंधित बैंक अपनी समीक्षा के बाद तय करेगा।`)}
                     </div>
 
-                    {/* Sovereign ARN & Scannable QR Code Strip */}
-                    <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-5">
-                      <div className="flex-shrink-0 bg-white p-2 rounded-xl border border-slate-200 shadow-2xs">
-                        <img
-                          src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`http://localhost:3000/banker?arn=${liveArn}`)}`}
-                          alt="Banker Verification QR"
-                          className="w-18 h-18 object-contain"
-                        />
-                      </div>
-                      <div className="flex-grow space-y-1.5 text-center sm:text-left">
-                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                          <span className="font-mono text-sm font-black text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-200 shadow-2xs">
-                            ARN: {liveArn}
-                          </span>
-                          <a
-                            href={`/banker?arn=${liveArn}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-semibold text-[#d95c2e] hover:text-[#b84518] flex items-center gap-1 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                            title="Open in Banker Verification Portal"
-                          >
-                            <span className="material-symbols-outlined text-xs">open_in_new</span>
-                            {lang === "en" ? "Verify in Banker Portal" : "बैंक पोर्टल में खोलें"}
-                          </a>
-                          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            {liveArn.split("-")[3] === "APBCI" ? "100% संप्रभुता सत्यापित" : `दस्तावेज़ स्थिति: ${liveArn.split("-")[3] || "AP0CX"}`}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500">
+                    {/* Bank Slip Prompt (ARN & QR shown ONLY when user clicks Bank Slip button) */}
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+                        <span className="material-symbols-outlined text-[#d95c2e] text-[20px]">qr_code_2</span>
+                        <span>
                           {lang === "en"
-                            ? "Bank officer can verify this dossier instantly by scanning the QR code."
-                            : "बैंक शाखा अधिकारी QR कोड स्कैन करके अथवा बैंक पोर्टल पर इस ARN द्वारा संप्रभु डोजियर का तत्काल सत्यापन कर सकते हैं।"}
-                        </p>
-                        <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 text-[10px] font-mono text-slate-600 pt-1">
-                          <span className={`px-2 py-0.5 rounded-md border ${liveArn.slice(-5, -4) === "A" ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold" : "bg-white border-slate-200"}`}>
-                            1. आधार (A): {liveArn.slice(-5, -4) === "A" ? "UIDAI Verified" : "Pending"}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-md border ${liveArn.slice(-4, -3) === "P" ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold" : "bg-white border-slate-200"}`}>
-                            2. पैन (P): {liveArn.slice(-4, -3) === "P" ? "NSDL Verified" : "Pending"}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-md border ${liveArn.slice(-3, -2) === "B" ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold" : "bg-white border-slate-200"}`}>
-                            3. पासबुक (B): {liveArn.slice(-3, -2) === "B" ? "Verified" : "Pending"}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-md border ${liveArn.slice(-2, -1) === "C" ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold" : "bg-white border-slate-200"}`}>
-                            4. जाति (C): {liveArn.slice(-2, -1) === "C" ? "राजस्व Verified" : (liveArn.slice(-2, -1) === "X" ? "छूट (N/A)" : "Pending")}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-md border ${liveArn.slice(-1) === "I" ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold" : "bg-white border-slate-200"}`}>
-                            5. कोटेशन (I): {liveArn.slice(-1) === "I" ? "Verified" : (liveArn.slice(-1) === "X" ? "छूट (N/A)" : "Pending")}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Reference signature lines */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-3 border-t border-slate-200 items-end">
-                      <div className="space-y-1">
-                        <span className="text-[11px] text-slate-500 font-medium uppercase block">
-                          {lang === "en" ? "Applicant Signature / Thumb:" : "आवेदक हस्ताक्षर / अंगूठा (शाखा में):"}
-                        </span>
-                        <div className="h-10 border-b border-slate-300"></div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <span className="text-[11px] text-slate-500 font-medium uppercase block">
-                          {lang === "en" ? "Bank Officer Signature:" : "बैंक अधिकारी हस्ताक्षर (समीक्षा उपरांत):"}
-                        </span>
-                        <div className="h-10 border-b border-slate-300"></div>
-                      </div>
-
-                      <div className="col-span-2 md:col-span-1 space-y-1 text-right">
-                        <span className="text-[11px] text-slate-500 font-medium uppercase block">
-                          {lang === "en" ? "Summary Generated:" : "सारांश तिथि:"}
-                        </span>
-                        <span className="text-xs font-bold text-slate-900 block">
-                          {new Date().toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                            ? "Ready to visit the bank? Open the Bank Slip to view your official ARN, scannable QR code, and printable A4 slip."
+                            : "बैंक शाखा में जाने के लिए तैयार हैं? आधिकारिक ARN, QR कोड और प्रिंट करने योग्य A4 पर्ची देखने हेतु बैंक पर्ची बटन पर क्लिक करें।"}
                         </span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setSlipModalOpen(true)}
+                        className="px-4 py-2 bg-[#d95c2e] hover:bg-[#b84a20] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer flex-shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+                        <span>{lang === "en" ? "Open Bank Slip (QR & ARN)" : "बैंक पर्ची खोलें (QR व ARN)"}</span>
+                      </button>
                     </div>
 
                     {/* Action Buttons Footer */}
                     <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
                       <button
-                        onClick={() => window.print()}
+                        onClick={() => setSlipModalOpen(true)}
                         className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 border border-slate-200 cursor-pointer shadow-2xs"
                         type="button"
                       >
-                        <span className="material-symbols-outlined text-[18px]">print</span>
+                        <span className="material-symbols-outlined text-[18px]">receipt_long</span>
                         <span>{t.btnPrintSlip}</span>
                       </button>
 
@@ -2371,37 +2669,483 @@ export default function BusinessAdvisorPage() {
                         <span>{lang === "en" ? "Proceed to Scheme Matcher (Step 2)" : "आगे बढ़ें: सरकारी योजना चयन (चरण 2)"}</span>
                         <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                       </a>
-
-                      <a
-                        href="/companion"
-                        onClick={() => {
-                          try {
-                            sessionStorage.setItem("sahay-chosen-loan", JSON.stringify({
-                              schemeName: apiReport?.best_scheme?.scheme_name || (lang === "en" ? "Pradhan Mantri Mudra Yojana (PMMY) — Kishore Category" : "प्रधानमंत्री मुद्रा योजना (PMMY) — किशोर श्रेणी"),
-                              schemeCode: apiReport?.best_scheme?.scheme_code || "PMMY_MAHILA_UDYAMI",
-                              loanAmount: loanAmount,
-                              monthlyEmi: monthlyEmi,
-                              tradeCategory: tradeKey,
-                              applicantName: fullName.split("(")[0].trim() || "Sunita Sahu"
-                            }));
-                          } catch (e) { console.error(e); }
-                        }}
-                        className="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-                        <span>{lang === "en" ? "Go to Loan Companion" : "दैनिक ऋण साथी खोलें"}</span>
-                        <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                      </a>
                     </div>
                   </div>
                 </div>
               )}
+
+              {/* Verified Government Sources, AIKosh & Make in India Attribution */}
+              <DataSourcesCard
+                lang={lang}
+                page="business-advisor"
+                selectedBlock={selectedBlock}
+                defaultExpanded={true}
+              />
 
             </div>
           )}
 
         </div>
       </main>
+      </div>
+
+      {/* Printable Bank Appraisal & ARN Slip Modal — QR & ARN shown ONLY when user clicks Bank Slip */}
+      {slipModalOpen && (() => {
+        const portalOrigin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+        const verifyUrl = `${portalOrigin}/banker?arn=${liveArn}`;
+        const branchName = apiReport?.routed_partner?.branch_name || selectedBlock.branchName;
+        const branchIfsc = apiReport?.routed_partner?.ifsc_code || selectedBlock.ifsc;
+        const schemeName = getLocalizedSchemeName(
+          activeMatchedScheme?.scheme_code,
+          activeMatchedScheme?.scheme_name || (lang === "en" ? "Pradhan Mantri Mudra Yojana (PMMY)" : "प्रधानमंत्री मुद्रा योजना (PMMY)"),
+          lang
+        );
+
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible">
+            <div
+              id="printable-bank-slip"
+              className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-2xl shadow-2xl flex flex-col gap-5 border border-slate-200 animate-fadeIn my-auto print:max-w-none print:w-full print:p-5 print:shadow-none print:rounded-none print:border print:border-slate-300 print:gap-4"
+            >
+              {/* Slip Header */}
+              <div className="flex justify-between items-start pb-3 border-b border-slate-200">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#d95c2e] block">
+                    {t.slipFormNo} • {lang === "en" ? "Sahay-AI Credit Appraisal" : "सहाय-AI • ग्रामीण उद्यमिता क्रेडिट पर्ची"}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">{t.slipCardHeading}</h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {lang === "en" ? "Generated:" : "दिनांक:"}{" "}
+                    {new Date().toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSlipModalOpen(false)}
+                  className="print:hidden text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                  aria-label="Close slip"
+                >
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </div>
+
+              {/* Sovereign ARN & Scannable QR Code Strip */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 print:bg-white">
+                <div className="flex-shrink-0 bg-white p-1.5 rounded-lg border border-slate-200">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(verifyUrl)}`}
+                    alt="Banker Verification QR"
+                    className="w-20 h-20 object-contain"
+                  />
+                </div>
+                <div className="flex-grow space-y-1.5 text-center sm:text-left">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <span className="font-mono text-sm font-black text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-300">
+                      ARN: {liveArn}
+                    </span>
+                    <a
+                      href={`/banker?arn=${liveArn}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="print:hidden text-xs font-semibold text-[#d95c2e] hover:text-[#b84518] flex items-center gap-1 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-xs">open_in_new</span>
+                      {lang === "en" ? "Verify in Banker Portal" : "बैंक पोर्टल में खोलें"}
+                    </a>
+                  </div>
+                  <p className="text-[11px] text-slate-600">
+                    {lang === "en"
+                      ? "Bank officer can verify this dossier instantly by scanning the QR code or entering the ARN."
+                      : "बैंक शाखा अधिकारी QR कोड स्कैन करके अथवा बैंक पोर्टल पर इस ARN द्वारा डोजियर का तत्काल सत्यापन कर सकते हैं।"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Essential Appraisal Details Grid */}
+              <div className="p-4 bg-slate-50 rounded-xl flex flex-col gap-2 text-xs sm:text-sm border border-slate-200 print:bg-white">
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{t.borrowerLabel}:</span>
+                  <strong className="text-slate-900 text-right">{fullName.split("(")[0].trim() || (lang === "en" ? "Applicant" : "आवेदक")} ({selectedBlock.name}, {selectedBlock.district})</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{t.tradeNatureLabel}:</span>
+                  <strong className="text-slate-900 text-right">{tradeI18n.title}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{t.partnerBranchHeading}:</span>
+                  <strong className="text-slate-900 text-right">{branchName} ({branchIfsc})</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Bank Sakhi:" : "नियुक्त बैंक सखी:"}</span>
+                  <strong className="text-slate-900 text-right">{selectedBlock.sakhiName}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Matched Scheme:" : "अनुशंसित योजना:"}</span>
+                  <strong className="text-[#d95c2e] text-right">{schemeName}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{t.projectCostLabel}:</span>
+                  <strong className="text-slate-900 text-right">
+                    ₹ {projectCost.toLocaleString("en-IN")}
+                    {resolvedUnitEconomics?.setup_cost
+                      ? ` (${lang === "en" ? "CAPEX" : "मशीन"} ₹${resolvedUnitEconomics.setup_cost.capex_total.toLocaleString("en-IN")} + WC ₹${resolvedUnitEconomics.setup_cost.working_capital_total.toLocaleString("en-IN")})`
+                      : ""}
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{t.sanctionedLoanLabel}:</span>
+                  <strong className="text-emerald-800 text-right">₹ {loanAmount.toLocaleString("en-IN")} @ {interestRate.toFixed(2)}% p.a. ({tenureYears} {lang === "en" ? "Yrs" : "वर्ष"})</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Monthly EMI & Daily Output:" : "मासिक किश्त एवं दैनिक भार:"}</span>
+                  <strong className="text-slate-900 text-right">₹ {monthlyEmi.toLocaleString("en-IN")}/mo • ₹ {dailyBurden.toLocaleString("en-IN")}/day</strong>
+                </div>
+                {resolvedUnitEconomics?.break_even && (
+                  <div className="flex justify-between gap-4 py-1">
+                    <span className="text-slate-600">{lang === "en" ? "Break-Even & Bank DSCR:" : "ब्रेक-ईवन एवं बैंक DSCR:"}</span>
+                    <strong className="text-emerald-800 text-right">
+                      {resolvedUnitEconomics.break_even.units_per_day_with_emi != null
+                        ? `${resolvedUnitEconomics.break_even.units_per_day_with_emi}/day`
+                        : "—"}
+                      {resolvedUnitEconomics.break_even.payback_months_net_expected != null
+                        ? ` • ${resolvedUnitEconomics.break_even.payback_months_net_expected} mo`
+                        : ""}
+                      {resolvedUnitEconomics.bankability?.expected_dscr != null
+                        ? ` • DSCR ${resolvedUnitEconomics.bankability.expected_dscr.toFixed(2)}×`
+                        : ""}
+                    </strong>
+                  </div>
+                )}
+              </div>
+
+              {/* Selected Scheme Required Documents (DigiLocker vs Bank Verification Needed) */}
+              <SchemeDocumentChecklist
+                scheme={localizeSchemeOffer(activeMatchedScheme, lang)}
+                lang={lang}
+                variant="slip"
+                verifiedDigiCodes={verifiedDigiCodes}
+                onSyncDigiLocker={() => setDigilockerModalOpen(true)}
+              />
+
+              {/* Disclaimer */}
+              <p className="text-[11px] text-slate-500 leading-relaxed border-t border-slate-200 pt-2">
+                {lang === "en"
+                  ? "Advisory Note: Final loan sanction, terms, and disbursement remain at the sole discretion of the lending bank branch after physical verification."
+                  : "सलाहकार टिप्पणी: अंतिम ऋण स्वीकृति, शर्तें एवं संवितरण संबंधित बैंक शाखा द्वारा भौतिक सत्यापन के पश्चात ही तय किए जाएंगे।"}
+              </p>
+
+              {/* Signatures */}
+              <div className="grid grid-cols-2 gap-6 pt-1 text-[11px] text-slate-600">
+                <div>
+                  <span className="font-semibold uppercase block mb-6">
+                    {lang === "en" ? "Applicant Signature / Thumb:" : "आवेदक हस्ताक्षर / अंगूठा:"}
+                  </span>
+                  <div className="border-b border-slate-400"></div>
+                </div>
+                <div>
+                  <span className="font-semibold uppercase block mb-6">
+                    {lang === "en" ? "Bank Officer Signature & Stamp:" : "बैंक अधिकारी हस्ताक्षर व मुहर:"}
+                  </span>
+                  <div className="border-b border-slate-400"></div>
+                </div>
+              </div>
+
+              {/* Action Buttons (Hidden when printing) */}
+              <div className="print:hidden flex justify-end gap-3 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setSlipModalOpen(false)}
+                  className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl cursor-pointer transition-colors text-sm"
+                >
+                  {lang === "en" ? "Close" : "बंद करें"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-6 py-2.5 bg-[#d95c2e] hover:bg-[#b84a20] text-white font-bold rounded-xl flex items-center gap-2 shadow-md cursor-pointer transition-all text-sm"
+                >
+                  <span className="material-symbols-outlined text-[18px]">print</span>
+                  <span>{t.btnPrintSlip}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+      {/* Printable Business Feasibility Analysis Report Modal — ONLY Feasibility Report */}
+      {feasibilityModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible">
+          <div
+            id="printable-feasibility-report"
+            className="bg-white max-w-3xl w-full p-6 sm:p-8 rounded-2xl shadow-2xl flex flex-col gap-5 border border-slate-200 animate-fadeIn my-auto print:max-w-none print:w-full print:p-4 print:shadow-none print:rounded-none print:border print:border-slate-300 print:gap-4"
+          >
+            {/* Report Header */}
+            <div className="flex justify-between items-start pb-3 border-b border-slate-200">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#d95c2e] block">
+                  {lang === "en"
+                    ? "Sahay-AI • Hyper-Local Business Feasibility Analysis"
+                    : lang === "mr"
+                      ? "सहाय-AI • स्थानिक व्यवसाय व्यवहार्यता विश्लेषण अहवाल"
+                      : lang === "ta"
+                        ? "சஹாய்-AI • உள்ளூர் வணிக சாத்தியக்கூறு பகுப்பாய்வு அறிக்கை"
+                        : "सहाय-AI • स्थानीय व्यवसाय व्यवहार्यता विश्लेषण रिपोर्ट"}
+                </span>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+                  {lang === "en"
+                    ? "Business Feasibility & SWOT Analysis Report"
+                    : lang === "mr"
+                      ? "व्यवसाय व्यवहार्यता व SWOT विश्लेषण अहवाल"
+                      : lang === "ta"
+                        ? "வணிக சாத்தியக்கூறு & SWOT பகுப்பாய்வு அறிக்கை"
+                        : "व्यवसाय व्यवहार्यता एवं SWOT विश्लेषण रिपोर्ट"}
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  {fullName.trim() ? `${fullName.split("(")[0].trim()} • ` : ""}
+                  {tradeI18n.title} • {selectedBlock.name}, {selectedBlock.district} •{" "}
+                  {new Date().toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFeasibilityModalOpen(false)}
+                className="print:hidden text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                aria-label="Close feasibility report"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            {/* Key Market & Demographic Grounding Metrics */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 print:bg-white">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  {lang === "en" ? `${resolvedCompRadiusKm}km Competitors` : `${resolvedCompRadiusKm} किमी प्रतिस्पर्धी`}
+                </span>
+                <strong className="text-sm sm:text-base font-extrabold text-slate-900 block mt-0.5">
+                  {resolvedCompetitorCount} {lang === "en" ? "outlets" : "दुकानें"}
+                </strong>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 print:bg-white">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  {lang === "en" ? "Block Population" : "ब्लॉक जनसंख्या"}
+                </span>
+                <strong className="text-sm sm:text-base font-extrabold text-slate-900 block mt-0.5">
+                  {selectedBlock.totalPop}
+                </strong>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 print:bg-white">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  {lang === "en" ? "Female Workforce" : "महिला कार्यबल"}
+                </span>
+                <strong className="text-sm sm:text-base font-extrabold text-emerald-800 block mt-0.5">
+                  {selectedBlock.femaleWorkforce}
+                </strong>
+              </div>
+              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 print:bg-white">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#d95c2e] block">
+                  {lang === "en" ? "Service Rate" : "अनुशंसित दर"}
+                </span>
+                <strong className="text-sm sm:text-base font-extrabold text-[#d95c2e] block mt-0.5">
+                  {apiReport?.feasibility?.pricing_guidance || tradeI18n.rate}
+                </strong>
+              </div>
+            </div>
+
+            {/* Opportunity & Market Narrative */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 print:bg-white">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#d95c2e]">
+                  {t.opportunitySummaryLabel}
+                </span>
+                <span className="text-[11px] font-bold text-emerald-800">
+                  {t.overallRating}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {apiReport?.feasibility?.opportunity_analysis ||
+                  (lang === "en"
+                    ? `${selectedBlock.name} exhibits healthy local demand for ${tradeI18n.title}. With limited organized competition within 5 km, the enterprise can target 40–48% gross operating margins on standard pricing.`
+                    : `${selectedBlock.name} में ${tradeI18n.title} के लिए सशक्त स्थानीय मांग है। 5 किमी परिधि में सीमित प्रतिस्पर्धा के कारण इकाई मानक दरों पर 40–48% सकल परिचालन मार्जिन अर्जित कर सकती है।`)}
+              </p>
+            </div>
+
+            {/* Project Cost, Pricing & Break-Even Summary (DPR Grounding) */}
+            {resolvedUnitEconomics?.setup_cost && resolvedUnitEconomics?.break_even && (
+              <div className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 print:bg-white break-inside-avoid">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    {lang === "en" ? "Setup Cost, Target Price & Break-Even (KVIC / PMFME / NABARD)" : "सेटअप लागत, विक्रय मूल्य व ब्रेक-ईवन (KVIC / PMFME / NABARD)"}
+                  </span>
+                  {resolvedUnitEconomics.bankability?.expected_dscr != null && (
+                    <span className="text-[11px] font-bold text-emerald-800">
+                      DSCR: {resolvedUnitEconomics.bankability.expected_dscr.toFixed(2)}×
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <span className="text-slate-500 block">{lang === "en" ? "Total Setup Cost" : "कुल सेटअप लागत"}</span>
+                    <strong className="text-slate-900 font-mono">
+                      ₹ {resolvedUnitEconomics.setup_cost.total_project_cost.toLocaleString("en-IN")}
+                    </strong>
+                    <span className="text-[10px] text-slate-500 block">
+                      CAPEX ₹{resolvedUnitEconomics.setup_cost.capex_total.toLocaleString("en-IN")} + WC ₹{resolvedUnitEconomics.setup_cost.working_capital_total.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">{lang === "en" ? "Selling Price & Margin" : "विक्रय मूल्य व मार्जिन"}</span>
+                    <strong className="text-[#d95c2e] font-mono">
+                      ₹ {resolvedUnitEconomics.pricing.active_selling_price.toLocaleString("en-IN")} / {resolvedUnitEconomics.unit_label}
+                    </strong>
+                    <span className="text-[10px] text-emerald-800 block">
+                      +₹{resolvedUnitEconomics.pricing.contribution_margin_per_unit.toLocaleString("en-IN")} ({resolvedUnitEconomics.pricing.gross_margin_pct}%)
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">{lang === "en" ? "Daily Break-Even" : "दैनिक ब्रेक-ईवन"}</span>
+                    <strong className="text-slate-900 font-mono">
+                      {resolvedUnitEconomics.break_even.units_per_day_with_emi != null
+                        ? `${resolvedUnitEconomics.break_even.units_per_day_with_emi} / day`
+                        : "—"}
+                    </strong>
+                    <span className="text-[10px] text-slate-500 block">
+                      {resolvedUnitEconomics.break_even.daily_break_even_revenue != null
+                        ? `₹${resolvedUnitEconomics.break_even.daily_break_even_revenue.toLocaleString("en-IN")}/day`
+                        : ""}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">{lang === "en" ? "Capital Recovery" : "पूंजी वापसी"}</span>
+                    <strong className="text-emerald-900 font-mono">
+                      {resolvedUnitEconomics.break_even.payback_months_net_expected != null
+                        ? `${resolvedUnitEconomics.break_even.payback_months_net_expected}–${resolvedUnitEconomics.break_even.payback_months_net_conservative || resolvedUnitEconomics.break_even.payback_months_net_expected} mo`
+                        : "—"}
+                    </strong>
+                    <span className="text-[10px] text-slate-500 block">
+                      {resolvedUnitEconomics.operating_costs?.home_based
+                        ? (lang === "en" ? "Home-based (₹0 rent)" : "घर से संचालन (₹0 किराया)")
+                        : (lang === "en" ? "Includes shop rent" : "दुकान किराया सहित")}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 2x2 SWOT Analysis Matrix */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40 print:bg-white break-inside-avoid">
+                <div className="flex items-center gap-2 pb-1.5 mb-2 border-b border-emerald-200">
+                  <span className="w-5 h-5 rounded bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center">S</span>
+                  <strong className="text-xs sm:text-sm text-emerald-950">{t.strengthTitle}</strong>
+                </div>
+                <ul className="space-y-1.5">
+                  {swotStrengths.slice(0, 4).map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-snug">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 flex-shrink-0"></span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 print:bg-white break-inside-avoid">
+                <div className="flex items-center gap-2 pb-1.5 mb-2 border-b border-amber-200">
+                  <span className="w-5 h-5 rounded bg-amber-600 text-white font-bold text-[11px] flex items-center justify-center">W</span>
+                  <strong className="text-xs sm:text-sm text-amber-950">{t.weaknessTitle}</strong>
+                </div>
+                <ul className="space-y-1.5">
+                  {swotWeaknesses.slice(0, 4).map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-snug">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-600 flex-shrink-0"></span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 print:bg-white break-inside-avoid">
+                <div className="flex items-center gap-2 pb-1.5 mb-2 border-b border-blue-200">
+                  <span className="w-5 h-5 rounded bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center">O</span>
+                  <strong className="text-xs sm:text-sm text-blue-950">{t.opportunityTitle}</strong>
+                </div>
+                <ul className="space-y-1.5">
+                  {swotOpportunities.slice(0, 4).map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-snug">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-600 flex-shrink-0"></span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 print:bg-white break-inside-avoid">
+                <div className="flex items-center gap-2 pb-1.5 mb-2 border-b border-rose-200">
+                  <span className="w-5 h-5 rounded bg-rose-600 text-white font-bold text-[11px] flex items-center justify-center">T</span>
+                  <strong className="text-xs sm:text-sm text-rose-950">{t.threatTitle}</strong>
+                </div>
+                <ul className="space-y-1.5">
+                  {swotThreats.slice(0, 4).map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-snug">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-600 flex-shrink-0"></span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Census 2011 Demographic Context */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-2 print:bg-white">
+              <div>
+                <span className="text-slate-500 block">{t.femalePopLabel}:</span>
+                <strong className="text-slate-900">{selectedBlock.femalePop}</strong>
+              </div>
+              <div>
+                <span className="text-slate-500 block">{t.scStRatioLabel}:</span>
+                <strong className="text-slate-900">{selectedBlock.scStRatio}</strong>
+              </div>
+              <div>
+                <span className="text-slate-500 block">{t.dominantEconLabel}:</span>
+                <strong className="text-slate-900">{selectedBlock.dominantEcon}</strong>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+              <span>{t.demoSource}</span>
+              <span className="font-semibold text-slate-700">{t.demoScore}</span>
+            </div>
+
+            {/* Action Buttons (Hidden when printing) */}
+            <div className="print:hidden flex justify-end gap-3 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setFeasibilityModalOpen(false)}
+                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl cursor-pointer transition-colors text-sm"
+              >
+                {lang === "en" ? "Close" : "बंद करें"}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl flex items-center gap-2 shadow-md cursor-pointer transition-all text-sm"
+              >
+                <span className="material-symbols-outlined text-[18px]">print</span>
+                <span>{lang === "en" ? "Print Feasibility Report (A4)" : "व्यवहार्यता रिपोर्ट प्रिंट करें (A4)"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DigiLocker / MeriPehchaan Sandbox Modal */}
+      <MockDigiLockerModal
+        isOpen={digilockerModalOpen}
+        onClose={() => setDigilockerModalOpen(false)}
+        onSuccess={handleAdvisorDigiLockerSuccess}
+        language={lang}
+      />
     </div>
   );
 }

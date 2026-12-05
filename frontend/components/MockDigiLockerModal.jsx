@@ -143,7 +143,7 @@ export default function MockDigiLockerModal({
   onSuccess,
   language = "en",
 }) {
-  const t = MODAL_TEXT[language] || MODAL_TEXT.en;
+  const t = MODAL_TEXT[language] || (language === "hne" ? MODAL_TEXT.hi : null) || MODAL_TEXT.en;
 
   const [step, setStep] = useState(1); // 1: Select Persona/Aadhaar, 2: OTP, 3: Consent, 4: Success
   const [selectedPersona, setSelectedPersona] = useState(PERSONAS[0]);
@@ -223,7 +223,7 @@ export default function MockDigiLockerModal({
       const data = await response.json();
       setStep(4);
       setTimeout(() => {
-        onSuccess(data);
+        onSuccess({ ...data, selected_doctypes: selectedDocs });
         onClose();
         setStep(1);
         setLoading(false);
@@ -248,7 +248,7 @@ export default function MockDigiLockerModal({
         <div className="bg-[#0b3a75] px-6 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs tracking-wider border border-white/20">
-              GOI
+              DL
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -535,7 +535,7 @@ export default function MockDigiLockerModal({
         <div className="bg-slate-100/80 px-6 py-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-sm">verified_user</span>
-            <span>256-Bit SSL Encrypted • Government of India e-Governance Standard</span>
+            <span>256-Bit SSL Encrypted • Sandbox Verification Standard</span>
           </div>
           <span className="font-mono text-[10px]">ISO 27001 Certified</span>
         </div>

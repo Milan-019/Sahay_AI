@@ -6,7 +6,7 @@ import { LeftLotus, RightLotus } from "./LotusAccents";
 
 const FOOTER_I18N = {
   en: {
-    ministry: "Ministry of MSME & Rural Development • Government of India",
+    ministry: "Rural MSME Credit & Business Advisory Platform",
     headlineMain: "Made for every Indian,",
     headlinePrefix: "wherever",
     headlineItalic: "they are.",
@@ -30,11 +30,10 @@ const FOOTER_I18N = {
     helpForm: "Statutory Form II-B",
     helpPrivacy: "Privacy policy",
     copyright: "© 2026 Sahay-AI • Rural Credit Navigation Platform",
-    guidelines: "Government of India Guidelines Aligned",
-    certified: "CSC-VERIFIED (Form II-B Compliant)"
+    guidelines: "Public Scheme & Bank Credit Guidance"
   },
   hi: {
-    ministry: "सूक्ष्म, लघु एवं मध्यम उद्यम तथा ग्रामीण विकास मंत्रालय • भारत सरकार",
+    ministry: "ग्रामीण सूक्ष्म उद्यम ऋण एवं व्यवसाय सलाहकार मंच",
     headlineMain: "हर भारतीय के लिए निर्मित,",
     headlinePrefix: "जहाँ भी",
     headlineItalic: "वे हों।",
@@ -57,12 +56,38 @@ const FOOTER_I18N = {
     helpZeroPii: "शून्य-डेटा गोपनीयता गारंटी",
     helpForm: "वैधानिक प्रपत्र II-B",
     helpPrivacy: "गोपनीयता नीति",
-    copyright: "© 2026 सहाय-AI • ग्रामीण ऋण नेविगेशन मंच",
-    guidelines: "भारत सरकार के दिशानिर्देशों के अनुरूप",
-    certified: "सीएससी-सत्यापित (प्रपत्र II-B अनुपालित)"
+    copyright: "© 2026 सहाय-AI • ग्रामीण ऋण नेव्हिगेशन मंच",
+    guidelines: "सार्वजनिक योजना एवं बैंक ऋण दिशानिर्देश"
+  },
+  hne: {
+    ministry: "ग्रामीण सूक्ष्म उद्यम करजा अउ बेपार सलाहकार मंच",
+    headlineMain: "हर भारतीय बर बनाय गे,",
+    headlinePrefix: "जिहाँ भी",
+    headlineItalic: "ओ मन होवंय।",
+    subtext: "हर गाँव के नान-नान उद्यमी मन बर, जिहाँ भी ओ मन होवंय।",
+    inputPlaceholder: "मोबाइल या आधार नंबर डालव",
+    inputSubmitted: "धन्यवाद • जोहार",
+    colServicesTitle: "सेवा मन",
+    colToolsTitle: "साधन मन",
+    colHelpTitle: "मदद",
+    navSchemeMatcher: "योजना मिलान (Scheme Matcher)",
+    navBusinessAdvisor: "बेपार सलाहकार (Advisor)",
+    navLoanCompanion: "करजा संगवारी (Companion)",
+    navDocReadiness: "कागज़ात जाँच (Readiness)",
+    toolEmiCalc: "फीस अउ किस्त कैलकुलेटर",
+    toolBranchRouter: "नजदीकी बैंक रस्ता",
+    toolAppraisalSlip: "बैंक मैनेजर प्रोजेक्ट स्लिप",
+    toolDigilocker: "डिजीलॉकर सत्यापन",
+    helpFaq: "FAQ अउ तरीका जानकारी",
+    helpHelpline: "हेल्पलाइन 14599",
+    helpZeroPii: "जीरो-डेटा गोपनीयता गारंटी",
+    helpForm: "वैधानिक प्रपत्र II-B",
+    helpPrivacy: "गोपनीयता नीति",
+    copyright: "© 2026 सहाय-AI • ग्रामीण करजा नेविगेशन मंच",
+    guidelines: "सार्वजनिक योजना अउ बैंक करजा दिशानिर्देश"
   },
   mr: {
-    ministry: "सूक्ष्म, लघु आणि मध्यम उद्योग व ग्रामीण विकास मंत्रालय • भारत सरकार",
+    ministry: "ग्रामीण सूक्ष्म उद्योग कर्ज आणि व्यवसाय सल्लागार मंच",
     headlineMain: "प्रत्येक भारतीयासाठी निर्मित,",
     headlinePrefix: "जिथे",
     headlineItalic: "ते असतील.",
@@ -86,11 +111,10 @@ const FOOTER_I18N = {
     helpForm: "वैधानिक प्रपत्र II-B",
     helpPrivacy: "गोपनीयता धोरण",
     copyright: "© 2026 सहाय-AI • ग्रामीण कर्ज नेव्हिगेशन मंच",
-    guidelines: "भारत सरकार मार्गदर्शक तत्त्वांनुसार",
-    certified: "सीएससी-पडताळलेले (प्रपत्र II-B सुसंगत)"
+    guidelines: "सार्वजनिक योजना व बँक कर्ज मार्गदर्शक तत्त्वे"
   },
   ta: {
-    ministry: "சிறு, குறு மற்றும் நடுத்தர தொழில் & கிராமப்புற மேம்பாட்டு அமைச்சகம் • இந்திய அரசு",
+    ministry: "கிராமப்புற சிறு தொழில் கடன் மற்றும் வணிக ஆலோசனை தளம்",
     headlineMain: "ஒவ்வொரு இந்தியருக்காகவும் உருவாக்கப்பட்டது,",
     headlinePrefix: "எங்கு",
     headlineItalic: "அவர்கள் இருந்தாலும்.",
@@ -114,14 +138,14 @@ const FOOTER_I18N = {
     helpForm: "சட்டப்பூர்வ படிவம் II-B",
     helpPrivacy: "தனியுரிமைக் கொள்கை",
     copyright: "© 2026 சஹாய்-AI • கிராமப்புற கடன் வழிகாட்டி தளம்",
-    guidelines: "இந்திய அரசு வழிகாட்டுதல்களுக்கு உட்பட்டது",
-    certified: "சி.எஸ்.சி சரிபார்க்கப்பட்டது (படிவம் II-B)"
+    guidelines: "பொது திட்டம் மற்றும் வங்கி கடன் வழிகாட்டுதல்கள்"
   }
 };
 
 const FOOTER_LANGUAGES = [
   { code: "en", label: "English" },
   { code: "hi", label: "हिन्दी" },
+  { code: "hne", label: "छत्तीसगढ़ी" },
   { code: "mr", label: "मराठी" },
   { code: "ta", label: "தமிழ்" },
 ];
@@ -174,7 +198,7 @@ export default function Footer({ lang: propLang, setLang: propSetLang }) {
   };
 
   return (
-    <footer className="w-full bg-[#fbf8ee] border-t border-[#e8dfcf] text-[#1e293b] pt-12 sm:pt-16 lg:pt-20 overflow-hidden relative mt-auto">
+    <footer className="print:hidden w-full bg-[#fbf8ee] border-t border-[#e8dfcf] text-[#1e293b] pt-12 sm:pt-16 lg:pt-20 overflow-hidden relative mt-auto">
       {/* Decorative Botanical Lotus Accents in the Footer Sky */}
       <LeftLotus className="absolute -left-10 -top-8 w-60 sm:w-72 md:w-88 pointer-events-none select-none z-0" opacity={0.2} />
       <RightLotus className="absolute -right-12 -top-10 w-72 sm:w-88 md:w-[420px] pointer-events-none select-none z-0" opacity={0.2} />
@@ -246,11 +270,6 @@ export default function Footer({ lang: propLang, setLang: propSetLang }) {
                 <li>
                   <Link href="/business-advisor" className="hover:text-[#1e293b] hover:underline transition-colors block">
                     {t.navBusinessAdvisor}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/companion" className="hover:text-[#1e293b] hover:underline transition-colors block">
-                    {t.navLoanCompanion}
                   </Link>
                 </li>
                 <li>
@@ -361,8 +380,6 @@ export default function Footer({ lang: propLang, setLang: propSetLang }) {
         <span>{t.copyright}</span>
         <span className="text-white/40">•</span>
         <span>{t.guidelines}</span>
-        <span className="text-white/40">•</span>
-        <span className="text-[#a7f3d0] font-semibold">{t.certified}</span>
       </div>
     </footer>
   );

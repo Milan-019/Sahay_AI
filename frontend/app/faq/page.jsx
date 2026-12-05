@@ -18,7 +18,7 @@ const FAQ_DATA = {
     noResults: "आपकी खोज के अनुसार कोई प्रश्न नहीं मिला। कृपया अन्य शब्द लिखकर खोजें।",
     helplineTitle: "सीधी सहायता की आवश्यकता है?",
     helplineDesc: "हमारे टोल-फ्री ग्रामीण वित्तीय हेल्पलाइन अथवा अपने निकटतम ग्राम पंचायत बैंक सखी से संपर्क करें।",
-    helplineCall: "हेल्पलाइन कॉल करें: 1800-202-0044",
+    helplineCall: "हेल्पलाइन कॉल करें: 14599",
     items: [
       // 1. Process Walkthroughs
       {
@@ -33,19 +33,13 @@ const FAQ_DATA = {
         q: "व्यापार सलाहकार (Business Advisor) से दुकान की व्यवहार्यता कैसे जांचें?",
         a: "व्यापार सलाहकार पृष्ठ पर: 1) ब्लॉक व व्यवसाय दर्ज करें, 2) 'व्यवहार्यता विश्लेषण करें' पर क्लिक करें। प्रणाली 2011 जनगणना से उस ब्लॉक की कुल जनसंख्या, महिला आबादी व कार्यबल की मांग जांचती है, 5 किमी दायरे में ओपनस्ट्रीटमैप से प्रतिस्पर्धी दुकानों की संख्या गिनती है, स्थानीय SWOT मैट्रिक्स (शक्तियां व कमजोरियां) तैयार करती है, और मासिक बैंक किश्त को 'दैनिक भौतिक उत्पादन' (जैसे प्रतिदिन 4 सूट सिलाई अथवा 6 लीटर दूध) में बदल देती है। आप इसे ग्रामीण ऑडियो में भी सुन सकते हैं।",
       },
-      {
-        id: "p3",
-        category: "process",
-        q: "ऋण साथी (Loan Companion) में दैनिक हिसाब व किश्त गुल्लक कैसे काम करता है?",
-        a: "ऋण प्राप्त होने के बाद: 1) प्रतिदिन तैयार किए गए माल/सेवा की संख्या और दर दर्ज करें (उदा. 4 सूट × ₹250 = ₹1,000), 2) 'हिसाब गणना करें' दबाएं। प्रणाली स्वतः ₹160/दिन (₹4,800 मासिक किश्त ÷ 30 दिन) बैंक किश्त गुल्लक में सुरक्षित रूप से अलग कर देती है। शेष शुद्ध राशि (₹840) आपके घर खर्च हेतु पूरी तरह स्वतंत्र रहती है। यदि किसी दिन बिक्री शून्य हो, तो 'घाटा परीक्षण' दबाकर अलर्ट व सुधार मार्गदर्शन देख सकते हैं।",
-      },
 
       // 2. Schemes & Subsidies
       {
         id: "s1",
         category: "schemes",
         q: "क्या ₹10 लाख तक के ऋण हेतु कोई जमीन या संपत्ति गिरवी (Collateral) रखनी होगी?",
-        a: "नहीं। प्रधानमंत्री मुद्रा योजना (PMMY) एवं PMEGP के अंतर्गत ₹10 लाख तक के सूक्ष्म ऋण पूरी तरह बंधक-मुक्त (Collateral-Free) होते हैं। इनकी गारंटी भारत सरकार के क्रेडिट गारंटी फंड (CGTMSE / CGFMU) द्वारा बैंक को सीधे दी जाती है।",
+        a: "नहीं। प्रधानमंत्री मुद्रा योजना (PMMY) एवं PMEGP के अंतर्गत ₹10 लाख तक के सूक्ष्म ऋण पूरी तरह बंधक-मुक्त (Collateral-Free) होते हैं। इनकी गारंटी क्रेडिट गारंटी फंड (CGTMSE / CGFMU) द्वारा बैंक को सीधे दी जाती है।",
       },
       {
         id: "s2",
@@ -77,7 +71,7 @@ const FAQ_DATA = {
         id: "d1",
         category: "docs",
         q: "क्या सहाय-AI में डिजीलॉकर का उपयोग सुरक्षित है? क्या मेरा आधार सुरक्षित रहेगा?",
-        a: "हाँ, पूरी तरह सुरक्षित है। सहाय-AI भारत सरकार के डिजीलॉकर और UIDAI संप्रभु ई-केवाईसी सैंडबॉक्स मानकों पर कार्य करता है। आपके दस्तावेज सीधे अधिकृत सरकारी डाटाबेस से ऑन-डिवाइस सत्यापित होते हैं। आपका बायोमेट्रिक डाटा अथवा निजी फाइलें किसी बाहरी सर्वर को नहीं भेजी जातीं।",
+        a: "हाँ, पूरी तरह सुरक्षित है। सहाय-AI डिजीलॉकर (DigiLocker) एवं e-KYC सैंडबॉक्स मानकों के अनुरूप कार्य करता है। आपके दस्तावेज सीधे आपके उपकरण (On-Device) पर सत्यापित होते हैं। आपका बायोमेट्रिक डाटा अथवा निजी फाइलें किसी बाहरी सर्वर को नहीं भेजी जातीं।",
       },
       {
         id: "d2",
@@ -134,7 +128,7 @@ const FAQ_DATA = {
     noResults: "No questions matched your query. Please try different keywords.",
     helplineTitle: "Need Direct Assistance?",
     helplineDesc: "Contact our toll-free rural financial helpline or your Gram Panchayat assigned Bank Sakhi.",
-    helplineCall: "Call Helpline: 1800-202-0044",
+    helplineCall: "Call Helpline: 14599",
     items: [
       {
         id: "p1",
@@ -149,16 +143,10 @@ const FAQ_DATA = {
         a: "On the Business Advisor page: 1) Input block location, trade category, and budget, 2) Click 'Generate Feasibility Report'. The system computes the target consumer base from Census 2011, checks live competitor density within a 5-km radius using OpenStreetMap, generates a localized field SWOT matrix, and converts the abstract monthly EMI into tangible 'daily output units' (e.g. stitch 4 suits/day or sell 6 liters of milk). You can also listen to the audio summary spoken in rural dialect.",
       },
       {
-        id: "p3",
-        category: "process",
-        q: "How does the Loan Companion secure my daily repayment jar?",
-        a: "After loan disbursement: 1) Enter today's completed production units and average price earned (e.g. 4 suits × ₹250 = ₹1,000), 2) Click 'Calculate Cashflow'. The system automatically secures ₹160/day (₹4,800 monthly EMI ÷ 30 days) into a locked virtual bank repayment jar. The remaining surplus (₹840) is free for household expenses. You can also simulate zero-sale days to view shortfall recovery advice.",
-      },
-      {
         id: "s1",
         category: "schemes",
         q: "Do I need collateral (land or property mortgage) for loans up to ₹10 Lakhs?",
-        a: "No. Under the Pradhan Mantri Mudra Yojana (PMMY) and PMEGP, micro-loans up to ₹10 Lakhs are completely collateral-free. Credit guarantee coverage is directly provided to the lending bank by Government of India guarantee funds (CGTMSE / CGFMU).",
+        a: "No. Under the Pradhan Mantri Mudra Yojana (PMMY) and PMEGP, micro-loans up to ₹10 Lakhs are completely collateral-free. Credit guarantee coverage is directly provided to the lending bank by institutional guarantee funds (CGTMSE / CGFMU).",
       },
       {
         id: "s2",
@@ -241,7 +229,7 @@ const FAQ_DATA = {
     noResults: "आपल्या शोधशब्दांशी जुळणारे प्रश्न सापडले नाहीत.",
     helplineTitle: "थेट मदतीची आवश्यकता आहे?",
     helplineDesc: "आमच्या टोल-फ्री ग्रामीण आर्थिक हेल्पलाइनशी किंवा आपल्या ग्रामपंचायतीच्या बँक सखींशी संपर्क साधा.",
-    helplineCall: "हेल्पलाइन कॉल: 1800-202-0044",
+    helplineCall: "हेल्पलाइन कॉल: 14599",
     items: [
       {
         id: "p1",
@@ -254,12 +242,6 @@ const FAQ_DATA = {
         category: "process",
         q: "व्यवसाय सल्लागार (Business Advisor) द्वारे व्यवहार्यता कशी तपासावी?",
         a: "व्यवसाय सल्लागार पृष्ठावर: १) तालुका व व्यवसाय निवडा, २) 'व्यवहार्यता विश्लेषण करा' वर क्लिक करा. प्रणाली २०११ जनगणनेनुसार ग्राहक संख्या, ५ किमी परिसरातील इतर दुकानांची संख्या, SWOT विश्लेषण आणि मासिक हप्त्यासाठी दैनिक आवश्यक उत्पादन (उदा. दररोज ४ सूट किंवा ६ लिटर दूध) दर्शवते. हे आपण ऑडिओमध्येही ऐकू शकता.",
-      },
-      {
-        id: "p3",
-        category: "process",
-        q: "कर्ज मित्र (Loan Companion) मध्ये हप्ता गुल्लक कसा कार्य करतो?",
-        a: "कर्ज मंजूर झाल्यानंतर: १) आज तयार केलेले उत्पादन आणि विक्री दर नोंदवा (उदा. ४ सूट × ₹२५० = ₹१,०००), २) 'हिशोब करा' दाबा. प्रणाली आपोआप ₹१६०/दिवस (₹४,८०० मासिक हप्ता ÷ ३० दिवस) हप्ता गुल्लकमध्ये बाजूला ठेवते. उर्वरित ₹८४० घरखर्चासाठी उपलब्ध राहतात.",
       },
       {
         id: "s1",
@@ -306,7 +288,7 @@ const FAQ_DATA = {
     noResults: "உங்கள் தேடலுக்கு பொருத்தமான கேள்விகள் கிடைக்கவில்லை.",
     helplineTitle: "நேரடி உதவி தேவையா?",
     helplineDesc: "எங்கள் கட்டணமில்லா உதவி எண் அல்லது உங்கள் கிராம வங்கி சகியை தொடர்பு கொள்ளவும்.",
-    helplineCall: "உதவி எண்: 1800-202-0044",
+    helplineCall: "உதவி எண்: 14599",
     items: [
       {
         id: "p1",
@@ -319,12 +301,6 @@ const FAQ_DATA = {
         category: "process",
         q: "வணிக ஆலோசகர் (Business Advisor) மூலம் சாத்தியக்கூறை எவ்வாறு அறிவது?",
         a: "வணிக ஆலோசகர் பக்கத்தில்: 1) இடம் மற்றும் தொழிலை உள்ளிடவும், 2) மக்கள் தொகை தேவை, 5 கி.மீ போட்டி அளவு மற்றும் தினசரி உற்பத்தி இலக்கை அறிந்து ஆடியோ வழிகாட்டலைக் கேட்கவும்.",
-      },
-      {
-        id: "p3",
-        category: "process",
-        q: "கடன் தோழன் (Loan Companion) இல் தினசரி தவணை சேமிப்பு எவ்வாறு செயல்படுகிறது?",
-        a: "கடன் பெற்ற பிறகு: 1) இன்றைய உற்பத்தி மற்றும் விற்பனை விலையை உள்ளிடவும், 2) கணினி தானாக ₹160/நாளை தவணைக்காக ஒதுக்கி மீதமுள்ள லாபத்தை குடும்பச் செலவுக்கு பாதுகாக்கும்.",
       },
       {
         id: "s1",
@@ -455,8 +431,8 @@ export default function FaqPage() {
           </div>
         </div>
 
-        {/* Quick 3-Tool Process Summary Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        {/* Quick 2-Tool Process Summary Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-4 mb-8">
           <Link
             href="/scheme-matcher"
             className="p-5 bg-white rounded-2xl border border-slate-200 hover:border-[#d95c2e]/60 shadow-xs hover:shadow-sm transition-all group"
@@ -500,29 +476,6 @@ export default function FaqPage() {
                 : lang === "ta"
                 ? "மக்கள் தொகை தேவை, 5 கி.மீ போட்டி மற்றும் தினசரி உற்பத்தி இலக்கை அறியவும்."
                 : "जनगणना मांग, 5 किमी प्रतिस्पर्धी घनत्व एवं दैनिक उत्पादन लक्ष्य समझें।"}
-            </p>
-          </Link>
-
-          <Link
-            href="/companion"
-            className="p-5 bg-white rounded-2xl border border-slate-200 hover:border-[#d95c2e]/60 shadow-xs hover:shadow-sm transition-all group"
-          >
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-7 h-7 rounded-lg bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold text-xs">
-                3
-              </span>
-              <span className="font-bold text-sm text-slate-900 group-hover:text-[#d95c2e] transition-colors">
-                {lang === "en" ? "Loan Companion" : lang === "mr" ? "कर्ज मित्र" : lang === "ta" ? "கடன் தோழன்" : "ऋण साथी"}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              {lang === "en"
-                ? "Daily ledger isolating the ₹160/day bank jar from take-home household surplus."
-                : lang === "mr"
-                ? "दैनिक कमाईतून ₹१६०/दिवस हप्ता गुल्लक वेगळा करून घरखर्च सुरक्षित ठेवा."
-                : lang === "ta"
-                ? "தினசரி வருமானத்திலிருந்து ₹160/நாள் வங்கி தவணையை பாதுகாக்கவும்."
-                : "दैनिक बिक्री में से ₹160/दिन किश्त गुल्लक अलग कर शुद्ध घर खर्च सुरक्षित रखें।"}
             </p>
           </Link>
         </div>
@@ -605,7 +558,7 @@ export default function FaqPage() {
             </div>
           </div>
           <a
-            href="tel:18002020044"
+            href="tel:14599"
             className="px-5 py-2.5 bg-[#d95c2e] hover:bg-[#c24e23] text-white font-bold text-xs rounded-xl shadow-xs transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">call</span>

@@ -92,7 +92,7 @@ const DEFAULT_SEED_BRANCHES = [
     short_name: "CRGB Dhamdha",
     institution_name: "Chhattisgarh Rajya Gramin Bank",
     institution_type: "RRB",
-    ifsc_code: "CRGB0008111",
+    ifsc_code: "CRGB0008119",
     district: "Durg",
     block: "Dhamdha",
     lat: 21.4421,
@@ -124,11 +124,11 @@ const DEFAULT_SEED_BRANCHES = [
   },
   {
     id: 6,
-    branch_name: "PNB Sector 1 Bhilai",
+    branch_name: "PNB Civic Centre Bhilai",
     short_name: "PNB Bhilai",
     institution_name: "Punjab National Bank",
     institution_type: "PSB",
-    ifsc_code: "PUNB0005700",
+    ifsc_code: "PUNB0007600",
     district: "Durg",
     block: "Durg",
     lat: 21.2140,
@@ -165,7 +165,7 @@ const DEFAULT_SEED_BRANCHES = [
     short_name: "CRGB Arang",
     institution_name: "Chhattisgarh Rajya Gramin Bank",
     institution_type: "RRB",
-    ifsc_code: "CRGB0008204",
+    ifsc_code: "CRGB0000104",
     district: "Raipur",
     block: "Arang",
     lat: 21.1980,
@@ -183,7 +183,7 @@ const DEFAULT_SEED_BRANCHES = [
     short_name: "SBI Abhanpur",
     institution_name: "State Bank of India",
     institution_type: "PSB",
-    ifsc_code: "SBIN0010827",
+    ifsc_code: "SBIN0013487",
     district: "Raipur",
     block: "Abhanpur",
     lat: 21.0543,
@@ -229,25 +229,226 @@ const DEFAULT_SEED_BRANCHES = [
     afo_name: "Shri M.K. Sharma",
     afo_desk: "Nodal Cell",
     phone: "0771-242100",
-    serves_scheme_codes: ["NSFDC_MAHILA_SAMRIDHI", "MICRO_FINANCE", "TERM_LOAN"],
+    serves_scheme_codes: ["NSFDC_MAHILA_SAMRIDHI", "MICRO_FINANCE", "TERM_LOAN", "CG_UDYAM_KRANTI", "CG_MMYSY"],
+  },
+  // --- GOVERNMENT LENDING AGENCIES / DTIC / SIDBI / CO-OP ---
+  {
+    id: 12,
+    branch_name: "DTIC (District Industries Centre) Durg",
+    short_name: "DTIC / DIC Durg",
+    institution_name: "Directorate of Industries (DTIC/DIC) — Govt. Agency",
+    institution_type: "SCA",
+    ifsc_code: null,
+    district: "Durg",
+    block: "Durg",
+    lat: 21.1862,
+    lon: 81.2795,
+    fund_quota_remaining: 8000000,
+    is_solvent: true,
+    afo_name: "General Manager (DIC)",
+    afo_desk: "PMEGP / MMYSY Cell",
+    phone: "0788-232245",
+    serves_scheme_codes: ["PMEGP", "CG_UDYAM_KRANTI", "CG_MMYSY", "PM_VISHWAKARMA", "TERM_LOAN"],
+  },
+  {
+    id: 13,
+    branch_name: "DTIC (District Industries Centre) Raipur",
+    short_name: "DTIC / DIC Raipur",
+    institution_name: "Directorate of Industries (DTIC/DIC) — Govt. Agency",
+    institution_type: "SCA",
+    ifsc_code: null,
+    district: "Raipur",
+    block: "Dharsiwa",
+    lat: 21.2442,
+    lon: 81.6412,
+    fund_quota_remaining: 10000000,
+    is_solvent: true,
+    afo_name: "Nodal Officer (DTIC)",
+    afo_desk: "Udyam Cell",
+    phone: "0771-242618",
+    serves_scheme_codes: ["PMEGP", "CG_UDYAM_KRANTI", "CG_MMYSY", "PM_VISHWAKARMA", "TERM_LOAN"],
+  },
+  {
+    id: 14,
+    branch_name: "SIDBI Raipur MSME Office",
+    short_name: "SIDBI Raipur",
+    institution_name: "Small Industries Development Bank of India (SIDBI)",
+    institution_type: "SCA",
+    ifsc_code: null,
+    district: "Raipur",
+    block: "Dharsiwa",
+    lat: 21.2478,
+    lon: 81.6476,
+    fund_quota_remaining: 12000000,
+    is_solvent: true,
+    afo_name: "MSME Credit Desk",
+    afo_desk: "Pandri Regional Cell",
+    phone: "0771-258240",
+    serves_scheme_codes: ["TERM_LOAN", "PMEGP", "STAND_UP_INDIA_WOMEN", "PMMY_MAHILA_UDYAMI", "MICRO_FINANCE"],
+  },
+  {
+    id: 15,
+    branch_name: "DCCB Patan Co-op Credit Branch",
+    short_name: "DCCB Co-op Patan",
+    institution_name: "Zila Sahakari Kendriya Bank (Durg Co-op)",
+    institution_type: "SCA",
+    ifsc_code: "UTIB0SJSD01",
+    district: "Durg",
+    block: "Patan",
+    lat: 21.0352,
+    lon: 81.5345,
+    fund_quota_remaining: 1500000,
+    is_solvent: true,
+    afo_name: "Branch Nodal Officer",
+    afo_desk: "Co-op Credit Desk",
+    phone: "0788-262412",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "CG_MMYSY", "CG_UDYAM_KRANTI", "PM_VISHWAKARMA"],
+  },
+  {
+    id: 21,
+    branch_name: "DCCB Arang Co-op Credit Branch",
+    short_name: "DCCB Co-op Arang",
+    institution_name: "Zila Sahakari Kendriya Bank (Raipur Co-op)",
+    institution_type: "SCA",
+    ifsc_code: null,
+    district: "Raipur",
+    block: "Arang",
+    lat: 21.1995,
+    lon: 81.9685,
+    fund_quota_remaining: 1400000,
+    is_solvent: true,
+    afo_name: "Co-op Credit Manager",
+    afo_desk: "Desk 02",
+    phone: "0771-288310",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "CG_MMYSY", "CG_UDYAM_KRANTI", "PM_VISHWAKARMA"],
+  },
+  // --- RBI-REGISTERED NBFCs & MICROFINANCE INSTITUTIONS (NBFC_MFI) ---
+  {
+    id: 16,
+    branch_name: "Spandana Sphoorty NBFC-MFI Patan",
+    short_name: "Spandana NBFC Patan",
+    institution_name: "Spandana Sphoorty Financial Ltd (NBFC-MFI)",
+    institution_type: "NBFC_MFI",
+    ifsc_code: null,
+    district: "Durg",
+    block: "Patan",
+    lat: 21.0381,
+    lon: 81.5412,
+    fund_quota_remaining: 1200000,
+    is_solvent: true,
+    afo_name: "Field Credit Officer",
+    afo_desk: "MFI Kendra",
+    phone: "0788-262580",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+  },
+  {
+    id: 17,
+    branch_name: "Annapurna Finance NBFC-MFI Durg",
+    short_name: "Annapurna NBFC Durg",
+    institution_name: "Annapurna Finance Pvt Ltd (MUDRA Partner NBFC-MFI)",
+    institution_type: "NBFC_MFI",
+    ifsc_code: null,
+    district: "Durg",
+    block: "Durg",
+    lat: 21.1938,
+    lon: 81.2912,
+    fund_quota_remaining: 2500000,
+    is_solvent: true,
+    afo_name: "Area Credit Lead",
+    afo_desk: "MUDRA / JLG Desk",
+    phone: "0788-232710",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI", "TERM_LOAN"],
+  },
+  {
+    id: 18,
+    branch_name: "Satin Creditcare NBFC-MFI Dhamdha",
+    short_name: "Satin NBFC Dhamdha",
+    institution_name: "Satin Creditcare Network Ltd (NBFC-MFI)",
+    institution_type: "NBFC_MFI",
+    ifsc_code: null,
+    district: "Durg",
+    block: "Dhamdha",
+    lat: 21.4445,
+    lon: 81.3168,
+    fund_quota_remaining: 1100000,
+    is_solvent: true,
+    afo_name: "Cluster Coordinator",
+    afo_desk: "Micro-Enterprise Desk",
+    phone: "07821-233540",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+  },
+  {
+    id: 19,
+    branch_name: "CreditAccess Grameen NBFC-MFI Arang",
+    short_name: "CA Grameen NBFC Arang",
+    institution_name: "CreditAccess Grameen Ltd (NBFC-MFI)",
+    institution_type: "NBFC_MFI",
+    ifsc_code: null,
+    district: "Raipur",
+    block: "Arang",
+    lat: 21.1950,
+    lon: 81.9618,
+    fund_quota_remaining: 1300000,
+    is_solvent: true,
+    afo_name: "Kendra Manager",
+    afo_desk: "Rural Lending Desk",
+    phone: "0771-288445",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
+  },
+  {
+    id: 20,
+    branch_name: "Muthoot Microfin NBFC-MFI Abhanpur",
+    short_name: "Muthoot NBFC Abhanpur",
+    institution_name: "Muthoot Microfin Ltd (NBFC-MFI)",
+    institution_type: "NBFC_MFI",
+    ifsc_code: null,
+    district: "Raipur",
+    block: "Abhanpur",
+    lat: 21.0568,
+    lon: 81.7510,
+    fund_quota_remaining: 1250000,
+    is_solvent: true,
+    afo_name: "Branch Credit Lead",
+    afo_desk: "MFI Desk",
+    phone: "0771-244612",
+    serves_scheme_codes: ["MICRO_FINANCE", "PMMY_MAHILA_UDYAMI", "PM_SVANIDHI"],
   },
 ];
 
+const INSTITUTION_TYPE_BADGES = {
+  PSB: {
+    label: { en: "Public Bank", hi: "सरकारी बैंक (PSB)", hne: "सरकारी बैंक (PSB)", mr: "सरकारी बँक", ta: "பொது வங்கி" },
+    cls: "bg-sky-50 text-sky-800 border-sky-200",
+  },
+  RRB: {
+    label: { en: "Rural Bank", hi: "ग्रामीण बैंक (RRB)", hne: "ग्रामीण बैंक (RRB)", mr: "ग्रामीण बँक", ta: "கிராமிய வங்கி" },
+    cls: "bg-teal-50 text-teal-800 border-teal-200",
+  },
+  SCA: {
+    label: { en: "Govt Agency / Co-op", hi: "सरकारी ऋण संस्था / Co-op", hne: "सरकारी करजा संस्था", mr: "शासकीय संस्था / सह.", ta: "அரசு நிறுவனம் / கூட்டுறவு" },
+    cls: "bg-amber-50 text-amber-900 border-amber-300",
+  },
+  NBFC_MFI: {
+    label: { en: "NBFC / Microfinance", hi: "NBFC / माइक्रोफाइनेंस", hne: "NBFC / करजा संस्था", mr: "NBFC / मायक्रोफायनान्स", ta: "NBFC / நுண்நிதி" },
+    cls: "bg-purple-50 text-purple-800 border-purple-200",
+  },
+};
+
 const I18N = {
   en: {
-    mapTitle: "Google Maps Branch Navigator",
+    mapTitle: "Google Maps Lending & Branch Navigator",
     badge: "Spatial Engine Active",
-    overviewBadge: "Nearest Banks Overview",
+    overviewBadge: "Nearest Banks, Govt Agencies & NBFCs",
     directionsBadge: "Route Active",
     openGoogleMaps: "Open in Google Maps",
     youAreHere: "Your Location",
-    servicingBranch: "Allocated Bank Branch",
-    partnerBranch: "Alternate Partner Branch",
+    servicingBranch: "Allocated Lending Institution",
+    partnerBranch: "Alternate Lending Partner",
     quotaActive: "Stand-Up Quota Active",
     quotaAmount: "Quota Available",
     ifsc: "IFSC",
     phone: "Direct Helpdesk",
-    afo: "AFO Officer",
+    afo: "Officer / Desk",
     distance: "Distance",
     directRoute: "Direct Service Route",
     getDirections: "Turn-by-Turn Directions",
@@ -255,83 +456,131 @@ const I18N = {
     satelliteView: "Satellite",
     routeView: "Directions",
     pinView: "Branch Pin",
-    overviewView: "Nearby Banks",
-    chooseBankCTA: "Nearest Bank Branches for Your Location (Select to View Route):",
-    allBanksBtn: "← View All Nearby Banks",
+    overviewView: "Nearby Lenders",
+    chooseBankCTA: "Nearest Banks, Govt Lending Agencies & NBFCs (Select for Route):",
+    allBanksBtn: "← View All Nearby Lenders",
     viewRouteBtn: "Show Route",
-    clickPrompt: "Click on any bank above to view turn-by-turn driving directions from your location.",
-    selectedBankHeading: "Directions to Selected Bank Branch",
+    clickPrompt: "Click any Bank, Govt Lending Agency (DTIC/SIDBI/Co-op), or NBFC-MFI above for driving directions.",
+    selectedBankHeading: "Directions to Selected Lender",
+    filterAll: "All Lenders",
+    filterBanks: "Banks (SBI / CRGB)",
+    filterGovt: "Govt Agencies (DTIC / SIDBI / Co-op)",
+    filterNbfc: "NBFCs & MFIs",
+    overviewLegend: "Nearest Banks, Govt Agencies & NBFCs",
   },
   hi: {
-    mapTitle: "गूगल मैप्स बैंक शाखा नेविगेटर",
+    mapTitle: "गूगल मैप्स बैंक, सरकारी ऋण संस्था व NBFC नेविगेटर",
     badge: "जियो-स्पेशल इंजन सक्रिय",
-    overviewBadge: "निकटतम बैंक शाखाएं",
+    overviewBadge: "निकटतम बैंक, सरकारी संस्था व NBFC",
     directionsBadge: "रूट सक्रिय",
     openGoogleMaps: "गूगल मैप्स में खोलें",
     youAreHere: "आपका स्थान",
-    servicingBranch: "आवंटित मुख्य बैंक शाखा",
-    partnerBranch: "वैकल्पिक पार्टनर बैंक",
+    servicingBranch: "आवंटित मुख्य ऋण संस्था",
+    partnerBranch: "वैकल्पिक ऋण पार्टनर",
     quotaActive: "स्टैंड-अप कोटा सक्रिय",
     quotaAmount: "उपलब्ध कोटा",
     ifsc: "IFSC कोड",
     phone: "हेल्पडेस्क फ़ोन",
-    afo: "कृषि क्षेत्र अधिकारी (AFO)",
+    afo: "अधिकारी / डेस्क",
     distance: "दूरी",
     directRoute: "प्रत्यक्ष सेवा रूट",
     getDirections: "दिशा-निर्देश (Directions)",
     mapView: "नक्शा",
     satelliteView: "सैटेलाइट",
     routeView: "रूट (Directions)",
-    pinView: "शाखा पिन",
-    overviewView: "निकटतम बैंक",
-    chooseBankCTA: "आपके स्थान के निकटतम बैंक (रास्ता देखने हेतु बैंक चुनें):",
-    allBanksBtn: "← सभी निकटतम बैंक देखें",
+    pinView: "संस्था पिन",
+    overviewView: "निकटतम संस्थाएं",
+    chooseBankCTA: "निकटतम बैंक, सरकारी ऋण संस्थाएं (DTIC/SIDBI/Co-op) व NBFC-MFI (रास्ते हेतु चुनें):",
+    allBanksBtn: "← सभी निकटतम ऋण संस्थाएं देखें",
     viewRouteBtn: "रास्ता देखें",
-    clickPrompt: "अपने स्थान से सीधा रास्ता और दिशा-निर्देश देखने के लिए ऊपर किसी भी बैंक पर क्लिक करें।",
-    selectedBankHeading: "चयनित बैंक का प्रत्यक्ष रूट (Directions)",
+    clickPrompt: "अपने स्थान से सीधा रास्ता देखने के लिए ऊपर किसी भी बैंक, सरकारी ऋण संस्था या NBFC पर क्लिक करें।",
+    selectedBankHeading: "चयनित ऋण संस्था का प्रत्यक्ष रूट (Directions)",
+    filterAll: "सभी संस्थाएं",
+    filterBanks: "बैंक (SBI / CRGB)",
+    filterGovt: "सरकारी संस्थाएं (DTIC / SIDBI / Co-op)",
+    filterNbfc: "NBFC व माइक्रोफाइनेंस",
+    overviewLegend: "बैंक, सरकारी ऋण संस्था व NBFC मानचित्र",
   },
-  mr: {
-    mapTitle: "गुगल मॅप्स बँक शाखा नेव्हिगेटर",
-    badge: "स्थानिक जिओ-इंजिन सक्रिय",
-    overviewBadge: "जवळपासच्या बँक शाखा",
-    directionsBadge: "मार्ग सक्रिय",
-    openGoogleMaps: "गुगल मॅप्समध्ये उघडा",
-    youAreHere: "तुमचे स्थान",
-    servicingBranch: "वाटप केलेली मुख्य बँक",
-    partnerBranch: "पर्यायी बँक शाखा",
+  hne: {
+    mapTitle: "गूगल मैप्स बैंक, सरकारी करजा संस्था अउ NBFC रस्ता",
+    badge: "जियो-स्पेशल इंजन सक्रिय",
+    overviewBadge: "नजदीकी बैंक, सरकारी संस्था अउ NBFC",
+    directionsBadge: "रस्ता सक्रिय",
+    openGoogleMaps: "गूगल मैप्स म खोलव",
+    youAreHere: "तुम्हर जगह",
+    servicingBranch: "मुख्य करजा संस्था",
+    partnerBranch: "दूसर करजा संस्था",
     quotaActive: "कोटा सक्रिय",
     quotaAmount: "उपलब्ध कोटा",
     ifsc: "IFSC कोड",
     phone: "हेल्पडेस्क फोन",
-    afo: "कृषी अधिकारी (AFO)",
+    afo: "अधिकारी / डेस्क",
+    distance: "दूरी",
+    directRoute: "सीधा रस्ता",
+    getDirections: "रास्ता देखव (Directions)",
+    mapView: "नक्सा",
+    satelliteView: "सैटेलाइट",
+    routeView: "रस्ता",
+    pinView: "संस्था पिन",
+    overviewView: "नजदीकी संस्था मन",
+    chooseBankCTA: "नजदीकी बैंक, सरकारी करजा संस्था अउ NBFC-MFI (रस्ता देखे बर चुनव):",
+    allBanksBtn: "← सबो नजदीकी संस्था देखव",
+    viewRouteBtn: "रस्ता देखव",
+    clickPrompt: "सीधा रस्ता देखे बर ऊपर कोनो भी बैंक, सरकारी करजा संस्था या NBFC म क्लिक करव।",
+    selectedBankHeading: "चुने गे संस्था तक के सीधा रस्ता",
+    filterAll: "सबो संस्था",
+    filterBanks: "बैंक (SBI / CRGB)",
+    filterGovt: "सरकारी संस्था (DTIC / SIDBI / Co-op)",
+    filterNbfc: "NBFC अउ माइक्रोफाइनेंस",
+    overviewLegend: "बैंक, सरकारी संस्था अउ NBFC नक्सा",
+  },
+  mr: {
+    mapTitle: "गुगल मॅप्स बँक, शासकीय संस्था व NBFC नेव्हिगेटर",
+    badge: "स्थानिक जिओ-इंजिन सक्रिय",
+    overviewBadge: "जवळपासच्या बँका, शासकीय संस्था व NBFC",
+    directionsBadge: "मार्ग सक्रिय",
+    openGoogleMaps: "गुगल मॅप्समध्ये उघडा",
+    youAreHere: "तुमचे स्थान",
+    servicingBranch: "वाटप केलेली कर्ज संस्था",
+    partnerBranch: "पर्यायी कर्ज संस्था",
+    quotaActive: "कोटा सक्रिय",
+    quotaAmount: "उपलब्ध कोटा",
+    ifsc: "IFSC कोड",
+    phone: "हेल्पडेस्क फोन",
+    afo: "अधिकारी / डेस्क",
     distance: "अंतर",
     directRoute: "थेट सेवा मार्ग",
     getDirections: "मार्गदर्शन मिळवा",
     mapView: "नकाशा",
     satelliteView: "उपग्रह",
     routeView: "मार्ग",
-    pinView: "शाखा पिन",
-    overviewView: "जवळपासच्या बँका",
-    chooseBankCTA: "तुमच्या ठिकाणाजवळील बँका (मार्ग पाहण्यासाठी बँक निवडा):",
-    allBanksBtn: "← जवळपासच्या सर्व बँका पहा",
+    pinView: "संस्था पिन",
+    overviewView: "जवळपासच्या संस्था",
+    chooseBankCTA: "तुमच्या जवळच्या बँका, शासकीय कर्ज संस्था आणि NBFC-MFI (मार्गासाठी निवडा):",
+    allBanksBtn: "← जवळपासच्या सर्व कर्ज संस्था पहा",
     viewRouteBtn: "मार्ग पहा",
-    clickPrompt: "तुमच्या स्थानापासून थेट मार्ग व दिशा पाहण्यासाठी वरील कोणत्याही बँकेवर क्लिक करा.",
-    selectedBankHeading: "निवडलेल्या बँकेचा थेट मार्ग (Directions)",
+    clickPrompt: "थेट मार्ग पाहण्यासाठी वरील कोणत्याही बँक, शासकीय संस्था किंवा NBFC वर क्लिक करा.",
+    selectedBankHeading: "निवडलेल्या कर्ज संस्थेचा थेट मार्ग (Directions)",
+    filterAll: "सर्व संस्था",
+    filterBanks: "बँका (SBI / CRGB)",
+    filterGovt: "शासकीय संस्था (DTIC / SIDBI / Co-op)",
+    filterNbfc: "NBFC व मायक्रोफायनान्स",
+    overviewLegend: "बँका, शासकीय संस्था व NBFC",
   },
   ta: {
-    mapTitle: "கூகிள் வரைபட வங்கி கிளை வழிகாட்டி",
+    mapTitle: "கூகிள் வரைபட வங்கி, அரசு கடன் & NBFC வழிகாட்டி",
     badge: "புவிசார் சேவை செயலில்",
-    overviewBadge: "அருகிலுள்ள வங்கிகள்",
+    overviewBadge: "அருகிலுள்ள வங்கிகள், அரசு நிறுவனங்கள் & NBFC",
     directionsBadge: "பாதை செயலில்",
     openGoogleMaps: "கூகிள் வரைபடத்தில் திறக்க",
     youAreHere: "உங்கள் இருப்பிடம்",
-    servicingBranch: "ஒதுக்கப்பட்ட வங்கி கிளை",
-    partnerBranch: "மாற்று கூட்டாளர் வங்கி",
+    servicingBranch: "ஒதுக்கப்பட்ட கடன் நிறுவனம்",
+    partnerBranch: "மாற்று கடன் நிறுவனம்",
     quotaActive: "கோட்டா செயலில் உள்ளது",
     quotaAmount: "கிடைக்கும் ஒதுக்கீடு",
     ifsc: "IFSC குறியீடு",
     phone: "உதவி மையம்",
-    afo: "வேளாண் கள அலுவலர் (AFO)",
+    afo: "அலுவலர் / பிரிவு",
     distance: "தொலைவு",
     directRoute: "நேரடி சேவை பாதை",
     getDirections: "வழிகாட்டுதலைப் பெறுக",
@@ -339,12 +588,17 @@ const I18N = {
     satelliteView: "செயற்கைக்கோள்",
     routeView: "பாதை",
     pinView: "கிளை பின்",
-    overviewView: "அருகிலுள்ள வங்கிகள்",
-    chooseBankCTA: "உங்கள் இருப்பிடத்திற்கு அருகிலுள்ள வங்கிகள் (வழியைப் பார்க்க தேர்ந்தெடுக்கவும்):",
-    allBanksBtn: "← அருகிலுள்ள அனைத்து வங்கிகள்",
+    overviewView: "அருகிலுள்ள நிறுவனங்கள்",
+    chooseBankCTA: "அருகிலுள்ள வங்கிகள், அரசு கடன் நிறுவனங்கள் & NBFC-MFI (வழியைப் பார்க்க தேர்ந்தெடுக்கவும்):",
+    allBanksBtn: "← அருகிலுள்ள அனைத்து கடன் நிறுவனங்கள்",
     viewRouteBtn: "பாதை காண்க",
-    clickPrompt: "உங்கள் இருப்பிடத்திலிருந்து நேரடி வழியைக் காண மேலே உள்ள ஏதேனும் வங்கியைத் தேர்ந்தெடுக்கவும்.",
-    selectedBankHeading: "தேர்ந்தெடுக்கப்பட்ட வங்கியின் நேரடி பாதை",
+    clickPrompt: "நேரடி வழியைக் காண மேலே உள்ள வங்கி, அரசு கடன் நிறுவனம் அல்லது NBFC-ஐத் தேர்ந்தெடுக்கவும்.",
+    selectedBankHeading: "தேர்ந்தெடுக்கப்பட்ட கடன் நிறுவனப் பாதை",
+    filterAll: "அனைத்து நிறுவனங்கள்",
+    filterBanks: "வங்கிகள் (SBI / CRGB)",
+    filterGovt: "அரசு நிறுவனங்கள் (DTIC / SIDBI)",
+    filterNbfc: "NBFC & நுண்நிதி",
+    overviewLegend: "வங்கிகள், அரசு நிறுவனங்கள் & NBFC",
   },
 };
 
@@ -363,6 +617,7 @@ export default function SpatialBranchMap({
   const [liveNearby, setLiveNearby] = useState(nearbyBranches);
   // Default to null: First show nearest banks overview; only show directions when user selects a bank
   const [selectedBranchId, setSelectedBranchId] = useState(null);
+  const [institutionFilter, setInstitutionFilter] = useState("ALL"); // 'ALL' | 'BANK' | 'GOVT_AGENCY' | 'NBFC_MFI'
   const [mapType, setMapType] = useState("m"); // 'm' = Roadmap, 'k' = Satellite
   const [viewStyle, setViewStyle] = useState("route"); // 'route' | 'pin'
 
@@ -409,6 +664,19 @@ export default function SpatialBranchMap({
     }).sort((a, b) => a.distance_km - b.distance_km);
   }, [liveNearby, nearbyBranches, applicantLat, applicantLon]);
 
+  const filteredBranches = useMemo(() => {
+    if (institutionFilter === "BANK") {
+      return sortedBranches.filter((b) => b.institution_type === "PSB" || b.institution_type === "RRB");
+    }
+    if (institutionFilter === "GOVT_AGENCY") {
+      return sortedBranches.filter((b) => b.institution_type === "SCA");
+    }
+    if (institutionFilter === "NBFC_MFI") {
+      return sortedBranches.filter((b) => b.institution_type === "NBFC_MFI");
+    }
+    return sortedBranches;
+  }, [sortedBranches, institutionFilter]);
+
   // When applicant coordinates change (user picks another block), reset to overview mode
   useEffect(() => {
     setSelectedBranchId(null);
@@ -435,16 +703,24 @@ export default function SpatialBranchMap({
   let embedUrl = "";
   let googleMapsNavUrl = "";
 
+  const mapLang = lang === "hne" ? "hi" : lang;
+
   if (!selectedBranchId) {
-    // Show nearest banks around applicant location
-    const overviewQuery = `Bank branches near ${cleanBlock} Chhattisgarh`;
-    embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(overviewQuery)}&ll=${applicantLat},${applicantLon}&t=${mapType}&hl=${lang}&z=14&output=embed`;
-    googleMapsNavUrl = `https://www.google.com/maps/search/Banks+near+${applicantLat},${applicantLon}/@${applicantLat},${applicantLon},14z`;
+    // Show nearest banks, government lending agencies & NBFC-MFIs around applicant location
+    const queryByFilter = {
+      ALL: `Banks, NBFC microfinance, and DIC loan offices near ${cleanBlock} Chhattisgarh`,
+      BANK: `Public and rural bank branches near ${cleanBlock} Chhattisgarh`,
+      GOVT_AGENCY: `DIC District Industries Centre cooperative bank SIDBI near ${cleanBlock} Chhattisgarh`,
+      NBFC_MFI: `NBFC microfinance Mudra loan institutions near ${cleanBlock} Chhattisgarh`,
+    };
+    const overviewQuery = queryByFilter[institutionFilter] || queryByFilter.ALL;
+    embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(overviewQuery)}&ll=${applicantLat},${applicantLon}&t=${mapType}&hl=${mapLang}&z=13&output=embed`;
+    googleMapsNavUrl = `https://www.google.com/maps/search/${encodeURIComponent(overviewQuery)}/@${applicantLat},${applicantLon},13z`;
   } else {
     // Turn-by-turn route between applicant location and the selected bank
     embedUrl = viewStyle === "route"
-      ? `https://maps.google.com/maps?saddr=${applicantLat},${applicantLon}&daddr=${branchLat},${branchLon}&t=${mapType}&hl=${lang}&z=13&output=embed`
-      : `https://maps.google.com/maps?q=${branchLat},${branchLon}&ll=${branchLat},${branchLon}&t=${mapType}&hl=${lang}&z=15&output=embed`;
+      ? `https://maps.google.com/maps?saddr=${applicantLat},${applicantLon}&daddr=${branchLat},${branchLon}&t=${mapType}&hl=${mapLang}&z=13&output=embed`
+      : `https://maps.google.com/maps?q=${branchLat},${branchLon}&ll=${branchLat},${branchLon}&t=${mapType}&hl=${mapLang}&z=15&output=embed`;
     googleMapsNavUrl = `https://www.google.com/maps/dir/?api=1&origin=${applicantLat},${applicantLon}&destination=${branchLat},${branchLon}&travelmode=driving`;
   }
 
@@ -573,10 +849,41 @@ export default function SpatialBranchMap({
           )}
         </div>
 
-        {/* 3 Proximity Cards for Nearest Banks */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {sortedBranches.slice(0, 3).map((b, idx) => {
+        {/* Category Filter Tabs (All, Banks, Govt Agencies, NBFCs) */}
+        <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+          {[
+            { id: "ALL", label: t.filterAll },
+            { id: "BANK", label: t.filterBanks },
+            { id: "GOVT_AGENCY", label: t.filterGovt },
+            { id: "NBFC_MFI", label: t.filterNbfc },
+          ].map((tab) => {
+            const active = institutionFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setInstitutionFilter(tab.id);
+                  setSelectedBranchId(null);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#845400] text-white border-[#845400] shadow-2xs"
+                    : "bg-white text-[#514536] border-[#dcd2c4] hover:border-[#845400]/60"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Proximity Cards for Nearest Banks, Govt Lending Agencies & NBFC-MFIs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {filteredBranches.slice(0, 6).map((b, idx) => {
             const isSelected = selectedBranchId === b.id;
+            const badgeMeta = INSTITUTION_TYPE_BADGES[b.institution_type] || INSTITUTION_TYPE_BADGES.PSB;
+            const badgeLabel = badgeMeta.label[lang] || badgeMeta.label.hi;
             return (
               <button
                 key={b.id || idx}
@@ -589,7 +896,7 @@ export default function SpatialBranchMap({
                 }`}
               >
                 <div className="flex items-start justify-between gap-1.5 w-full">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
                       isSelected ? "bg-[#845400] text-white" : "bg-stone-200 text-stone-700"
                     }`}>
@@ -606,9 +913,11 @@ export default function SpatialBranchMap({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-stone-500 w-full pt-1 border-t border-stone-100">
-                  <span className="truncate">{b.institution_type} • {b.block}</span>
-                  <span className={`text-[11px] font-semibold flex items-center gap-0.5 ${
+                <div className="flex items-center justify-between gap-1.5 text-[10px] text-stone-500 w-full pt-1 border-t border-stone-100">
+                  <span className={`px-1.5 py-0.5 rounded border font-semibold truncate ${badgeMeta.cls}`}>
+                    {badgeLabel}
+                  </span>
+                  <span className={`text-[11px] font-semibold flex items-center gap-0.5 shrink-0 ${
                     isSelected ? "text-[#845400] font-bold" : "text-emerald-700 hover:text-emerald-900"
                   }`}>
                     {isSelected ? "✓ Active Route" : `${t.viewRouteBtn} ➔`}
@@ -652,7 +961,7 @@ export default function SpatialBranchMap({
           ) : (
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block shadow-xs"></span>
-              <span>3 Nearest Banks Shown ({cleanBlock} Area)</span>
+              <span>{t.overviewLegend} ({cleanBlock} Area)</span>
             </div>
           )}
         </div>
@@ -670,10 +979,14 @@ export default function SpatialBranchMap({
               <span className="text-[#3b5e3c] font-semibold">
                 {t.directRoute} (~{displayDist} km)
               </span>
-              <span className="hidden md:inline text-stone-400">•</span>
-              <span className="hidden md:inline text-stone-600 font-mono text-[11px]">
-                IFSC: {branchIfsc}
-              </span>
+              {branchIfsc && (
+                <>
+                  <span className="hidden md:inline text-stone-400">•</span>
+                  <span className="hidden md:inline text-stone-600 font-mono text-[11px]">
+                    IFSC: {branchIfsc}
+                  </span>
+                </>
+              )}
               {selectedBranch?.afo_name && (
                 <>
                   <span className="hidden lg:inline text-stone-400">•</span>
@@ -714,13 +1027,13 @@ export default function SpatialBranchMap({
             <button
               type="button"
               onClick={() => {
-                if (sortedBranches.length > 0) {
-                  setSelectedBranchId(sortedBranches[0].id);
+                if (filteredBranches.length > 0) {
+                  setSelectedBranchId(filteredBranches[0].id);
                 }
               }}
               className="px-3 py-1 text-[11px] font-bold text-white bg-[#845400] hover:bg-[#6c4400] rounded-lg shadow-2xs transition-all cursor-pointer flex items-center gap-1 shrink-0"
             >
-              <span>{t.viewRouteBtn} to {sortedBranches[0]?.short_name || "Nearest Bank"}</span>
+              <span>{t.viewRouteBtn} to {filteredBranches[0]?.short_name || "Nearest Lender"}</span>
               <span>➔</span>
             </button>
           </>

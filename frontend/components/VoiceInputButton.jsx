@@ -5,6 +5,7 @@ import { blobToWavBase64 } from "../lib/wavEncoder";
 
 const LABELS = {
     hi: { idle: "बोलकर भरें", recording: "सुन रहे हैं...", busy: "समझ रहे हैं...", err: "सुन नहीं पाए, फिर कोशिश करें" },
+    hne: { idle: "बोलके भरव", recording: "सुनत हन...", busy: "समझत हन...", err: "सुने नई गइस, फेर बोलव" },
     mr: { idle: "बोलून भरा", recording: "ऐकत आहोत...", busy: "समजून घेत आहोत...", err: "ऐकू आले नाही, पुन्हा प्रयत्न करा" },
     ta: { idle: "பேசவும்", recording: "கேட்கிறோம்...", busy: "புரிந்துகொள்கிறோம்...", err: "கேட்கவில்லை, மீண்டும் முயற்சிக்கவும்" },
     en: { idle: "Tap & Speak", recording: "Listening...", busy: "Understanding...", err: "Didn't hear that, try again" },
@@ -37,7 +38,7 @@ export default function VoiceInputButton({ fields, language = "hi", onResult, on
                     const recognition = new SpeechRec();
                     recognition.continuous = true;
                     recognition.interimResults = true;
-                    const langMap = { hi: "hi-IN", mr: "mr-IN", ta: "ta-IN", en: "en-IN" };
+                    const langMap = { hi: "hi-IN", hne: "hi-IN", mr: "mr-IN", ta: "ta-IN", en: "en-IN" };
                     recognition.lang = langMap[language] || "hi-IN";
                     recognition.onresult = (event) => {
                         let text = "";

@@ -7,56 +7,64 @@ const NAVBAR_I18N = {
   hi: {
     appTitle: "सहाय",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     navHome: "होम",
     nav1: "योजना चयन",
     nav2: "व्यापार सलाहकार",
     nav3: "ऋण साथी",
     navFaq: "सहायता व FAQ",
     cscHelpline: "CSC हेल्पलाइन",
-    phone: "1800-202-0044",
+    phone: "14599",
+  },
+  hne: {
+    appTitle: "सहाय",
+    subTitle: "Sahay-AI",
+    navHome: "होम",
+    nav1: "योजना मिलान",
+    nav2: "बेपार सलाहकार",
+    nav3: "करजा संगवारी",
+    navFaq: "मदद अउ FAQ",
+    cscHelpline: "CSC हेल्पलाइन",
+    phone: "14599",
   },
   mr: {
     appTitle: "सहाय",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     navHome: "मुख्यपृष्ठ",
     nav1: "योजना निवड",
     nav2: "व्यवसाय सल्लागार",
     nav3: "कर्ज मित्र",
     navFaq: "मदत व FAQ",
     cscHelpline: "CSC हेल्पलाइन",
-    phone: "1800-202-0044",
+    phone: "14599",
   },
   ta: {
     appTitle: "सहाय",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     navHome: "முகப்பு",
     nav1: "திட்ட தேர்வு",
     nav2: "வணிக ஆலோசகர்",
     nav3: "கடன் தோழன்",
     navFaq: "உதவி & FAQ",
     cscHelpline: "CSC உதவி எண்",
-    phone: "1800-202-0044",
+    phone: "14599",
   },
   en: {
     appTitle: "Sahay",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     navHome: "Home",
     nav1: "Scheme Matcher",
     nav2: "Business Advisor",
     nav3: "Loan Companion",
     navFaq: "Help & FAQ",
     cscHelpline: "CSC Helpline",
-    phone: "1800-202-0044",
+    phone: "14599",
   },
 };
 
 const LANGUAGES = [
   { code: "en", label: "English" },
   { code: "hi", label: "हिन्दी" },
+  { code: "hne", label: "छत्तीसगढ़ी" },
   { code: "mr", label: "मराठी" },
   { code: "ta", label: "தமிழ்" },
 ];
@@ -106,12 +114,11 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
   const navItems = [
     { key: "business-advisor", href: "/business-advisor", label: t.nav2 },
     { key: "scheme-matcher", href: "/scheme-matcher", label: t.nav1 },
-    { key: "companion", href: "/companion", label: t.nav3 },
     { key: "faq", href: "/faq", label: t.navFaq },
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 w-full z-50 bg-[#fffbf7]/90 backdrop-blur-md border-b border-[#e8dfcf]/60 transition-all">
+    <header className="print:hidden fixed top-0 left-0 right-0 w-full z-50 bg-[#fffbf7]/90 backdrop-blur-md border-b border-[#e8dfcf]/60 transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-20 flex items-center justify-between gap-6 sm:gap-8">
 
@@ -160,7 +167,7 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
 
             {/* CSC Helpline Call Link */}
             <a
-              href="tel:18002020044"
+              href="tel:14599"
               className="hidden md:flex flex-col text-right px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-[#fff4e8] group"
             >
               <span className="text-[10px] uppercase font-sans font-semibold text-[#8c7a6b] tracking-wider group-hover:text-[#845400] transition-colors">
@@ -272,7 +279,7 @@ export default function Navbar({ activePage = "", lang = "hi", setLang }) {
                 {t.cscHelpline}
               </span>
               <a
-                href="tel:18002020044"
+                href="tel:14599"
                 className="font-mono font-bold text-[#845400] hover:underline px-3 py-1 rounded-full hover:bg-[#fff0db]"
               >
                 {t.phone}

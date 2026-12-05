@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "../../../components/Navbar";
 import DocumentReadinessPanel from "../../../components/DocumentReadinessPanel";
+import SchemeRequirementsBlock from "../../../components/SchemeRequirementsBlock";
+import { getLocalizedSchemeName } from "../../../lib/schemeTranslations";
 
 const copy = {
   en: {
@@ -51,6 +53,7 @@ const copy = {
 export default function SchemeDetailsPage() {
   const [data, setData] = useState(null);
   const [lang, setLang] = useState("en");
+  const [selectedIdx, setSelectedIdx] = useState(0);
 
   useEffect(() => {
     try {
@@ -80,6 +83,7 @@ export default function SchemeDetailsPage() {
   const t = copy[lang] || copy.hi;
   const money = (value) => `₹${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
   const lead = data?.offers?.[0];
+  const selectedOffer = data?.offers?.[selectedIdx] || lead;
 
   return <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
     <Navbar activePage="scheme-matcher" lang={lang} setLang={handleSetLang} />
@@ -91,11 +95,27 @@ export default function SchemeDetailsPage() {
           <p className="text-[var(--muted)] mt-3 max-w-3xl leading-relaxed">{t.intro}</p>
         </div>
 
-        <section className="bg-[var(--paper-white)] border border-[var(--line)] p-5 sm:p-8 mb-5">
-          <h2 className="text-xl font-bold mb-5">{t.recommended}</h2>
+        <section
+          onClick={() => setSelectedIdx(0)}
+          className={`bg-[var(--paper-white)] p-5 sm:p-8 mb-5 cursor-pointer transition-all ${
+            selectedIdx === 0
+              ? "border-2 border-[var(--accent)] shadow-sm"
+              : "border border-[var(--line)] hover:border-slate-400"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <h2 className="text-xl font-bold">{t.recommended}</h2>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+              selectedIdx === 0 ? "bg-[var(--accent)] text-white" : "bg-slate-100 text-slate-700 border border-slate-200"
+            }`}>
+              {selectedIdx === 0
+                ? (lang === "en" ? "Selected" : lang === "mr" ? "निवडलेले" : lang === "ta" ? "தேர்ந்தெடுக்கப்பட்டது" : "चयनित")
+                : (lang === "en" ? "Click to select" : lang === "mr" ? "निवडण्यासाठी क्लिक करा" : lang === "ta" ? "தேர்ந்தெடுக்க கிளிக் செய்க" : "चुनने के लिए क्लिक करें")}
+            </span>
+          </div>
           <div className="bg-[var(--accent-strong)] text-white p-5 sm:p-7 mb-5">
             <p className="text-sm text-white/80">{t.scheme}</p>
-            <h3 className="text-2xl font-bold mt-1">{lead.scheme_name}</h3>
+            <h3 className="text-2xl font-bold mt-1">{getLocalizedSchemeName(lead.scheme_code, lead.scheme_name, lang)}</h3>
             <p className="mt-4 text-3xl font-bold">{money(lead.loan_amount)} <span className="text-base font-medium">{t.loan}</span></p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -108,6 +128,7 @@ export default function SchemeDetailsPage() {
             ].map(([label, value]) => <div key={label} className="bg-[var(--paper)] p-4"><p className="text-sm text-[var(--muted)]">{label}</p><p className="text-xl font-bold mt-1">{value}</p></div>)}
           </div>
           <p className="text-sm text-[var(--muted)] mt-4">{t.rateNote}</p>
+          <SchemeRequirementsBlock scheme={lead} isSelected={selectedIdx === 0} lang={lang} />
         </section>
 
         <section className="bg-[var(--paper-white)] border border-[var(--line)] p-5 sm:p-8 mb-5">
@@ -120,10 +141,44 @@ export default function SchemeDetailsPage() {
 
         {data.offers.length > 1 && <section className="bg-[var(--paper-white)] border border-[var(--line)] p-5 sm:p-8 mb-5">
           <h2 className="text-xl font-bold mb-4">{t.available}</h2>
-          <div className="divide-y divide-[var(--line)]">{data.offers.slice(1).map((offer) => <div key={offer.scheme_code} className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><h3 className="font-bold">{offer.scheme_name}</h3><p className="text-sm text-[var(--muted)]">{(Number(offer.effective_interest_rate || 0) * 100).toFixed(2)}% · {offer.tenure_years} {lang === "en" ? "years" : "वर्ष"}</p></div><strong>{money(offer.loan_amount)}</strong></div>)}</div>
+          <div className="flex flex-col gap-3">
+            {data.offers.slice(1).map((offer, i) => {
+              const offerIndex = i + 1;
+              const isSelected = selectedIdx === offerIndex;
+              return (
+                <div
+                  key={offer.scheme_code || offerIndex}
+                  onClick={() => setSelectedIdx(offerIndex)}
+                  className={`p-4 rounded-xl cursor-pointer transition-all border ${
+                    isSelected
+                      ? "bg-[#fffaf5] border-2 border-[var(--accent)] shadow-sm"
+                      : "bg-[var(--paper)] border-[var(--line)] hover:border-slate-400"
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-slate-900">{getLocalizedSchemeName(offer.scheme_code, offer.scheme_name, lang)}</h3>
+                      <p className="text-sm text-[var(--muted)]">{(Number(offer.effective_interest_rate || 0) * 100).toFixed(2)}% · {offer.tenure_years} {lang === "en" ? "years" : "वर्ष"}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <strong className="text-slate-900">{money(offer.loan_amount)}</strong>
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        isSelected ? "bg-[var(--accent)] text-white" : "bg-white border border-slate-300 text-slate-700"
+                      }`}>
+                        {isSelected
+                          ? (lang === "en" ? "Selected" : lang === "mr" ? "निवडलेले" : lang === "ta" ? "தேர்ந்தெடுக்கப்பட்டது" : "चयनित")
+                          : (lang === "en" ? "Select" : lang === "mr" ? "निवडा" : lang === "ta" ? "தேர்ந்தெடு" : "चुनें")}
+                      </span>
+                    </div>
+                  </div>
+                  <SchemeRequirementsBlock scheme={offer} isSelected={isSelected} lang={lang} />
+                </div>
+              );
+            })}
+          </div>
         </section>}
 
-        <DocumentReadinessPanel schemeCode={lead.scheme_code} language={lang} isScSt={Boolean(data.isScSt)} />
+        <DocumentReadinessPanel schemeCode={selectedOffer.scheme_code} language={lang} isScSt={Boolean(data.isScSt)} />
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 print:hidden">
           <Link href="/scheme-matcher" className="px-5 py-3 border border-[var(--accent)] text-[var(--accent)] font-bold text-center">{t.back}</Link>

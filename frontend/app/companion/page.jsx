@@ -131,7 +131,7 @@ const COMPANION_I18N = {
     complianceTitle: "संवैधानिक दस्तावेज एवं बीमा लॉकर (Statutory Compliance Locker)",
     complianceSub: "डिजिटल लॉकर प्रमाणित एवं केंद्रीय डाटाबेस से संबद्ध",
     complianceCount: "3/3 दस्तावेज वैध",
-    doc1Org: "एमएसएमई मंत्रालय, भारत सरकार",
+    doc1Org: "उद्यम एमएसएमई पोर्टल",
     doc1Title: "उद्यम पंजीकरण प्रमाण पत्र",
     doc1Valid: "2030 तक वैध (Validated)",
     doc2Org: "SBI General Insurance",
@@ -147,7 +147,7 @@ const COMPANION_I18N = {
     statementBtn: "वित्तीय प्रगति रिपोर्ट (Ledger Statement)",
     backBtn: "← योजना चयन पृष्ठ पर वापस जाएं (Back to Matcher)",
     footerTitle: "ग्रामीण वित्तीय सहयोग एवं उद्यम खाता",
-    footerDesc: "प्रमाणित ग्रामीण वित्तीय समावेशन मंच। भारत सरकार एवं अग्रणी बैंकों के सहयोग से ग्रामीण उद्यमियों के लिए अधिकृत।",
+    footerDesc: "ग्रामीण वित्तीय समावेशन एवं उद्यम सहायता मंच — सार्वजनिक योजनाओं व बैंकिंग जानकारी पर आधारित।",
   },
 
   mr: {
@@ -271,7 +271,7 @@ const COMPANION_I18N = {
     complianceTitle: "वैधानिक कागदपत्रे व विमा लॉकर (Statutory Compliance Locker)",
     complianceSub: "डिजिटल लॉकर प्रमाणित आणि केंद्रीय डेटाबेसशी जोडलेले",
     complianceCount: "3/3 कागदपत्रे वैध",
-    doc1Org: "एमएसएमई मंत्रालय, भारत सरकार",
+    doc1Org: "उद्यम एमएसएमई पोर्टल",
     doc1Title: "उद्यम नोंदणी प्रमाणपत्र",
     doc1Valid: "2030 पर्यंत वैध (Validated)",
     doc2Org: "SBI General Insurance",
@@ -287,7 +287,7 @@ const COMPANION_I18N = {
     statementBtn: "आर्थिक प्रगती अहवाल (Ledger Statement)",
     backBtn: "← योजना निवड पृष्ठावर परत जा (Back to Matcher)",
     footerTitle: "ग्रामीण आर्थिक सहकार्य व उद्यम खाते",
-    footerDesc: "प्रमाणित ग्रामीण वित्तीय समावेशन मंच। भारत सरकार व बँकांच्या सहकार्याने अधिकृत.",
+    footerDesc: "ग्रामीण वित्तीय समावेशन व उद्यम सहाय्य मंच — सार्वजनिक योजना व बँकिंग माहितीवर आधारित.",
   },
 
   ta: {
@@ -411,7 +411,7 @@ const COMPANION_I18N = {
     complianceTitle: "சட்டப்பூர்வ ஆவணங்கள் மற்றும் காப்பீடு (Statutory Compliance Locker)",
     complianceSub: "டிஜிலாக்கர் மூலம் சரிபார்க்கப்பட்டு மத்திய தரவுத்தளத்துடன் இணைக்கப்பட்டுள்ளது",
     complianceCount: "3/3 ஆவணங்கள் செல்லுபடியாகும்",
-    doc1Org: "குறு, சிறு அமைச்சகம், இந்திய அரசு",
+    doc1Org: "உத்யம் MSME பதிவு போர்டல்",
     doc1Title: "உத்யம் பதிவு சான்றிதழ்",
     doc1Valid: "2030 வரை செல்லுபடியாகும்",
     doc2Org: "SBI General Insurance",
@@ -427,7 +427,7 @@ const COMPANION_I18N = {
     statementBtn: "நிதி முன்னேற்ற அறிக்கை (Ledger Statement)",
     backBtn: "← திட்ட தேர்வு பக்கத்திற்கு திரும்பவும் (Back to Matcher)",
     footerTitle: "ஊரக நிதி உதவி மற்றும் தொழில் கணக்கு",
-    footerDesc: "அங்கீகரிக்கப்பட்ட ஊரக நிதி சேர்க்கை தளம். இந்திய அரசு மற்றும் வங்கிகளுடன் இணைந்து செயல்படுகிறது.",
+    footerDesc: "ஊரக நிதி சேர்க்கை மற்றும் தொழில் வழிகாட்டி தளம் — பொது திட்டங்கள் மற்றும் வங்கி வழிகாட்டுதல்.",
   },
 
   en: {
@@ -551,7 +551,7 @@ const COMPANION_I18N = {
     complianceTitle: "Statutory Compliance & Insurance Locker",
     complianceSub: "DigiLocker verified & linked with Central MSME registry",
     complianceCount: "3/3 Documents Valid",
-    doc1Org: "Ministry of MSME, Govt. of India",
+    doc1Org: "Udyam MSME Portal",
     doc1Title: "Udyam Registration Certificate",
     doc1Valid: "Validated till 2030",
     doc2Org: "SBI General Insurance",
@@ -567,7 +567,7 @@ const COMPANION_I18N = {
     statementBtn: "Financial Progress Report (Ledger Statement)",
     backBtn: "← Back to Scheme Matcher",
     footerTitle: "Rural Financial Support & Enterprise Ledger",
-    footerDesc: "Official rural financial inclusion platform. Authorized by Govt. of India in collaboration with lead banks.",
+    footerDesc: "Rural financial inclusion and enterprise advisory platform — based on public credit schemes and banking guidelines.",
   },
 };
 

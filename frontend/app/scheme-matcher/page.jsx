@@ -7,9 +7,13 @@ import { unlockAudio } from "../../lib/voiceAudio";
 import { buildSchemeNarration } from "../../lib/narration";
 import Navbar from "../../components/Navbar";
 import { BLOCK_CONFIG } from "../../lib/locations";
+import { getLocalizedSchemeName, localizeSchemeOffer } from "../../lib/schemeTranslations";
 import MockDigiLockerModal from "../../components/MockDigiLockerModal";
 import { SchemeResultsSkeleton } from "../../components/Skeleton";
 import QuickProcessGuide from "../../components/QuickProcessGuide";
+import SchemeRequirementsBlock from "../../components/SchemeRequirementsBlock";
+import SchemeDocumentChecklist from "../../components/SchemeDocumentChecklist";
+import DataSourcesCard from "../../components/DataSourcesCard";
 import dynamic from "next/dynamic";
 
 const SpatialBranchMap = dynamic(
@@ -31,7 +35,6 @@ const SCHEME_MATCHER_I18N = {
   hi: {
     appTitle: "सहाय",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     ruleCompliant: "Act-Rule 14(b) 10% मार्जिन नियम",
     digilockerActive: "DigiLocker Sandbox सक्रिय",
     digilockerSynced: "DigiLocker सत्यापित ✓",
@@ -56,12 +59,8 @@ const SCHEME_MATCHER_I18N = {
       vegetable_vendor: { title: "फल व सब्जी विक्रय (Agri Perishables)", sub: "ताजा कृषि उपज व हाट बाजार", icon: "" },
       beauty_parlour: { title: "सौंदर्य केंद्र / ब्यूटी पार्लर (Beauty Parlour)", sub: "महिला सौंदर्य व कल्याण सेवाएं", icon: "" },
       electronics_repair: { title: "मोबाइल व इलेक्ट्रॉनिक्स मरम्मत (Electronics Repair)", sub: "उपकरण, वायरिंग व फोन रिपेयर", icon: "" },
-      welding_fabrication: { title: "वेल्डिंग व मेटल फैब्रिकेशन (Welding & Fabrication)", sub: "ग्रिल, गेट, कृषि उपकरण व निर्माण", icon: "" },
       carpentry: { title: "बढ़ईगीरी व फर्नीचर निर्माण (Carpentry & Woodwork)", sub: "काष्ठकला, मेज-कुर्सी व घरेलू फर्नीचर", icon: "🪚" },
-      textiles: { title: "वस्त्र व हथकरघा उद्योग (Textiles & Handloom)", sub: "पारंपरिक बुनाई व वस्त्र निर्माण", icon: "" },
-      food_processing: { title: "आटा/तेल चक्की व खाद्य प्रसंस्करण (Food Processing)", sub: "मसाला पिसाई, तेल घानी व लघु प्रसंस्करण", icon: "" },
-      poultry: { title: "मुर्गी पालन व पशुधन (Poultry & Livestock)", sub: "ब्रायलर, देशी मुर्गी व लघु पशुपालन", icon: "" },
-      handicrafts: { title: "हस्तशिल्प व कुटीर उद्योग (Handicrafts & Artisans)", sub: "मिट्टी बर्तन, बांस शिल्प व ग्रामीण दस्तकारी", icon: "" },
+      food_processing: { title: "बेकरी, आटा चक्की व खाद्य प्रसंस्करण (Food Processing)", sub: "बेकरी, मसाला पिसाई व ODOP प्रसंस्करण", icon: "" },
     },
     incomeLabel: "2. कुल वार्षिक पारिवारिक आय (Annual Gross Family Income)",
     locationLabel: "3. कार्यक्षेत्र व ब्लॉक स्थान (Rural Block Location)",
@@ -143,14 +142,13 @@ const SCHEME_MATCHER_I18N = {
     companionBtn: "ऋण साथी पर जाएं (Loan Companion)",
     audioTitle: "ऑडियो सारांश सुनें (Voice Advisory)",
     modalHeading: "बैंक शाखा प्रबंधक संस्तुति पर्ची",
-    modalGovt: "भारत सरकार • ग्रामीण उद्यमिता वित्तीय पत्र",
+    modalGovt: "सहाय-AI • ग्रामीण उद्यमिता वित्तीय पत्र",
     printConfirmBtn: "प्रिंट आदेश दें (Print A4 Slip)",
   },
 
   mr: {
     appTitle: "सहाय",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     ruleCompliant: "Act-Rule 14(b) 10% भांडवल नियम",
     digilockerActive: "DigiLocker Sandbox सक्रिय",
     digilockerSynced: "DigiLocker पडताळलेले ✓",
@@ -175,12 +173,8 @@ const SCHEME_MATCHER_I18N = {
       vegetable_vendor: { title: "भाजीपाला व फळे विक्री (Agri Perishables)", sub: "भाजी व फळे व्यवसाय", icon: "" },
       beauty_parlour: { title: "ब्युटी पार्लर व सलून (Beauty Parlour)", sub: "सौंदर्य व वेलनेस सेवा", icon: "" },
       electronics_repair: { title: "मोबाईल व इलेक्ट्रॉनिक्स दुरुस्ती (Electronics Repair)", sub: "फोन व उपकरणे दुरुस्ती", icon: "" },
-      welding_fabrication: { title: "वेल्डिंग व फॅब्रिकेशन (Welding & Fabrication)", sub: "लोखंडी ग्रील व अवजारे काम", icon: "" },
       carpentry: { title: "सुतारकाम व फर्निचर (Carpentry & Woodwork)", sub: "लाकडी फर्निचर व सजावट", icon: "🪚" },
-      textiles: { title: "कापड व हातमाग व्यवसाय (Textiles & Handloom)", sub: "वस्त्रोद्योग व पारंपरिक विणकाम", icon: "" },
-      food_processing: { title: "पीठ/तेल गिरणी व अन्न प्रक्रिया (Food Processing)", sub: "मसाले व कृषी प्रक्रिया", icon: "" },
-      poultry: { title: "कुक्कुटपालन व पशुधन (Poultry & Livestock)", sub: "कुक्कुटपालन व्यवसाय", icon: "" },
-      handicrafts: { title: "हस्तकला व कुटीर उद्योग (Handicrafts & Artisans)", sub: "मातीची भांडी व हस्तकला", icon: "" },
+      food_processing: { title: "बेकरी, गिरणी व अन्न प्रक्रिया (Food Processing)", sub: "बेकरी, मसाले व कृषी प्रक्रिया", icon: "" },
     },
     incomeLabel: "2. एकूण वार्षिक कौटुंबिक उत्पन्न (Annual Gross Family Income)",
     locationLabel: "3. कार्यक्षेत्र व ब्लॉक ठिकाण (Rural Block Location)",
@@ -262,14 +256,13 @@ const SCHEME_MATCHER_I18N = {
     companionBtn: "कर्ज साथीदाराकडे जा (Loan Companion)",
     audioTitle: "ऑडिओ ऐका (Voice Advisory)",
     modalHeading: "बँक शाखा व्यवस्थापक संस्तुती स्लिप",
-    modalGovt: "भारत सरकार • ग्रामीण उद्योजकता वित्तीय पत्र",
+    modalGovt: "सहाय-AI • ग्रामीण उद्योजकता वित्तीय पत्र",
     printConfirmBtn: "प्रिंट करा (Print A4 Slip)",
   },
 
   ta: {
     appTitle: "கிராமப்புற उद्यम",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     ruleCompliant: "Act-Rule 14(b) 10% முதலீட்டு விதி",
     digilockerActive: "DigiLocker Sandbox செயலில் உள்ளது",
     digilockerSynced: "DigiLocker சரிபார்க்கப்பட்டது ✓",
@@ -294,12 +287,8 @@ const SCHEME_MATCHER_I18N = {
       vegetable_vendor: { title: "காய்கறி மற்றும் பழங்கள் விற்பனை (Perishables)", sub: "விவசாய விளைபொருட்கள்", icon: "" },
       beauty_parlour: { title: "அழகு நிலையம் (Beauty Parlour)", sub: "அழகு மற்றும் நலவாழ்வு", icon: "" },
       electronics_repair: { title: "மொபைல் மற்றும் எலக்ட்ரானிக்ஸ் பழுது (Electronics)", sub: "பழுதுபார்ப்பு சேவைகள்", icon: "" },
-      welding_fabrication: { title: "வெல்டிங் மற்றும் ஃபேப்ரிகேஷன் (Welding)", sub: "உலோக வேலைகள்", icon: "" },
       carpentry: { title: "தச்சு மற்றும் மரச்சாமான்கள் (Carpentry)", sub: "மர வேலைப்பாடுகள்", icon: "🪚" },
-      textiles: { title: "ஜவுளி மற்றும் கைத்தறி (Textiles & Handloom)", sub: "கைத்தறி ஆடைகள்", icon: "" },
-      food_processing: { title: "உணவு பதப்படுத்துதல் (Food Processing)", sub: "மாவு ஆலை மற்றும் மசாலா", icon: "" },
-      poultry: { title: "கோழி வளர்ப்பு மற்றும் கால்நடை (Poultry)", sub: "கோழி பண்ணை", icon: "" },
-      handicrafts: { title: "கைவினைப்பொருட்கள் (Handicrafts & Artisans)", sub: "மண்பாண்டம் மற்றும் கைவினை", icon: "" },
+      food_processing: { title: "உணவு பதப்படுத்துதல் & பேக்கரி (Food Processing)", sub: "மாவு ஆலை, பேக்கரி மற்றும் மசாலா", icon: "" },
     },
     incomeLabel: "2. மொத்த ஆண்டு குடும்ப வருமானம் (Annual Gross Family Income)",
     locationLabel: "3. வட்டாரம் / பகுதி தேர்வு (Rural Block Location)",
@@ -381,14 +370,13 @@ const SCHEME_MATCHER_I18N = {
     companionBtn: "கடன் தோழனுக்கு செல்லவும் (Loan Companion)",
     audioTitle: "குரல் வழி விளக்கம் கேட்கவும் (Voice Advisory)",
     modalHeading: "வங்கி கிளை மேலாளர் பரிந்துரை சீட்டு",
-    modalGovt: "இந்திய அரசு • கிராமப்புற தொழில்முனைவோர் நிதி கடிதம்",
+    modalGovt: "சஹாய்-AI • கிராமப்புற தொழில்முனைவோர் நிதி கடிதம்",
     printConfirmBtn: "அச்சிடவும் (Print A4 Slip)",
   },
 
   en: {
     appTitle: "Gramin Udyam",
     subTitle: "Sahay-AI",
-    folio: "Khatiyan Folio: 2024-SU/RUR-9021",
     ruleCompliant: "Act-Rule 14(b) 10% Margin Rule Compliant",
     digilockerActive: "DigiLocker Sandbox Active",
     digilockerSynced: "DigiLocker Synced ✓",
@@ -413,12 +401,8 @@ const SCHEME_MATCHER_I18N = {
       vegetable_vendor: { title: "Vegetables & Fruit Retail", sub: "Fresh Agri Produce & Haat Vendor", icon: "" },
       beauty_parlour: { title: "Beauty Parlour & Salon", sub: "Personal Grooming & Wellness", icon: "" },
       electronics_repair: { title: "Electronics & Mobile Repair", sub: "Appliance Servicing & Phone Repair", icon: "" },
-      welding_fabrication: { title: "Welding & Metal Fabrication", sub: "Grill, Gates, Agri Implements & Sheds", icon: "" },
       carpentry: { title: "Carpentry & Furniture Making", sub: "Woodcraft, Furniture & Fittings", icon: "🪚" },
-      textiles: { title: "Textiles & Handloom", sub: "Weaving, Fabric & Garment Unit", icon: "" },
-      food_processing: { title: "Agro & Food Processing Unit", sub: "Flour/Oil Mill, Spices & Packaging", icon: "" },
-      poultry: { title: "Poultry & Livestock Farming", sub: "Broiler, Layers & Small Livestock", icon: "" },
-      handicrafts: { title: "Handicrafts & Rural Artisans", sub: "Pottery, Bamboo Craft & Rural Arts", icon: "" },
+      food_processing: { title: "Food Processing, Bakery & Agro Milling", sub: "Bakery, Flour/Oil Mill & ODOP Processing", icon: "" },
     },
     incomeLabel: "2. Annual Gross Family Income (₹)",
     locationLabel: "3. Rural Block & Servicing Location",
@@ -500,10 +484,37 @@ const SCHEME_MATCHER_I18N = {
     companionBtn: "Go to Loan Companion",
     audioTitle: "Listen to Voice Advisory",
     modalHeading: "Bank Branch Manager Appraisal Slip",
-    modalGovt: "Government of India • Rural Entrepreneurship Credit Slip",
+    modalGovt: "Sahay-AI • Rural Entrepreneurship Credit Slip",
     printConfirmBtn: "Print Appraisal Slip (A4)",
   },
 };
+
+const ARN_CHARSET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function computeArnChecksum(coreSerial) {
+  let weightSum = 0;
+  for (let i = 0; i < coreSerial.length; i++) {
+    weightSum = (weightSum + coreSerial.charCodeAt(i) * (i + 3)) % ARN_CHARSET.length;
+  }
+  return ARN_CHARSET[weightSum];
+}
+
+function buildFallbackArn(districtCode = "CG382", applicantName = "USER", flags = "000X0") {
+  const clean = (applicantName || "USER").toUpperCase().replace(/[^A-Z0-9]/g, "") || "USER";
+  const now = Date.now() % 1000000;
+  let h = 2166136261;
+  const src = `${clean}:${now}`;
+  for (let i = 0; i < src.length; i++) {
+    h ^= src.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const c1 = ARN_CHARSET[h % ARN_CHARSET.length];
+  const c2 = ARN_CHARSET[(h >>> 5) % ARN_CHARSET.length];
+  const c3 = ARN_CHARSET[(h >>> 10) % ARN_CHARSET.length];
+  const c4 = ARN_CHARSET[(h >>> 15) % ARN_CHARSET.length];
+  const core = `${c1}${c2}${c3}${c4}`;
+  return `SHY-${districtCode}-${core}${computeArnChecksum(core)}-${flags}`;
+}
 
 export default function SchemeMatcherPage() {
   // Localization
@@ -550,7 +561,9 @@ export default function SchemeMatcherPage() {
 
   // UI Modals & Features
   const [printModalOpen, setPrintModalOpen] = useState(false);
+  const [liveArn, setLiveArn] = useState("");
   const [digilockerSynced, setDigilockerSynced] = useState(false);
+  const [verifiedDigiCodes, setVerifiedDigiCodes] = useState([]);
   const [digilockerModalOpen, setDigilockerModalOpen] = useState(false);
 
   const resultsRef = useRef(null);
@@ -595,7 +608,7 @@ export default function SchemeMatcherPage() {
           const extraction = resultData.extracted_documents?.find(d => d.document_type === docType);
 
           const extractedName = extraction?.extracted_name || fullName || "Sunita Sahu";
-          const extractedId = extraction?.extracted_id_number || (docType === "BANK_PASSBOOK" ? "A/c: 30982718291 | IFSC: SBIN0004021" : "Verified");
+          const extractedId = extraction?.extracted_id_number || (docType === "BANK_PASSBOOK" ? "A/c: 30982718291 | IFSC: SBIN0010836" : "Verified");
           const rawText = extraction?.raw_text || "";
           const hasMismatch = extraction?.name_matches_declared === false;
 
@@ -692,7 +705,8 @@ export default function SchemeMatcherPage() {
       setHasCalculated(true);
 
       if (data.length > 0) {
-        await fetchEmi(data[0].scheme_code, lang);
+        const emiData = await fetchEmi(data[0].scheme_code, lang);
+        syncDossierForScheme(data[0], emiData);
         setSpeakToken((n) => n + 1); // offers and repayment schedule are both in: start speaking
       }
 
@@ -715,13 +729,13 @@ export default function SchemeMatcherPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          available_margin: Number(margin),
+          available_margin: Number(margin) || 20000,
           is_women_entrepreneur: isWomen,
           is_sc_st: isScSt,
           is_greenfield: isGreenfield,
-          annual_family_income: Number(annualIncome),
+          annual_family_income: Number(annualIncome) || 200000,
           is_rural: isRural,
-          trade_category: tradeCategory,
+          trade_category: tradeCategory || "tailor",
           state: "CG",
           language: targetLang,
         }),
@@ -730,9 +744,100 @@ export default function SchemeMatcherPage() {
       if (res.ok) {
         const emiData = await res.json();
         setEmiSchedule(emiData);
+        return emiData;
       }
     } catch (err) {
       console.error("EMI fetch error:", err);
+    }
+    return null;
+  };
+
+  // Silently sync/create dossier for QR & ARN (never displayed until user clicks Bank Slip)
+  const syncDossierForScheme = async (offerOverride = null, emiOverride = null) => {
+    const offer = offerOverride || offers[selectedOfferIndex] || activeOffer;
+    const emi = emiOverride || emiSchedule;
+    const distCode = selectedBlock?.code ? `CG${selectedBlock.code}` : "CG382";
+    const aadhaarOk = uploadedDocs.AADHAAR?.status === "verified";
+    const panOk = uploadedDocs.PAN?.status === "verified";
+    const passbookOk = uploadedDocs.BANK_PASSBOOK?.status === "verified";
+    const casteOk = isScSt ? uploadedDocs.CASTE_CERTIFICATE?.status === "verified" : null;
+    const flags = `${aadhaarOk ? "A" : "0"}${panOk ? "P" : "0"}${passbookOk ? "B" : "0"}${casteOk === null ? "X" : casteOk ? "C" : "0"}X`;
+
+    const cleanName = (fullName || "").split("(")[0].trim() || "Applicant";
+    const activeMargin = Number(margin) || 20000;
+    const loanAmt = Number(offer?.loan_amount) || activeMargin * 9;
+    const monthly = emi?.rural_metrics?.monthly_emi
+      || (emi?.quarterly_emi ? Math.round(emi.quarterly_emi / 3) : Math.round(loanAmt / ((offer?.tenure_years || 3) * 12)));
+    const daily = emi?.rural_metrics?.daily_cost || Math.round(monthly / 30);
+
+    try {
+      const dossierReq = {
+        applicant_name: cleanName,
+        aadhaar_last4: "8921",
+        district_code: distCode,
+        block_name: selectedBlock?.cleanName || selectedBlock?.name?.split("(")[0]?.trim() || "Patan",
+        trade_category: tradeCategory || "tailor",
+        loan_amount: loanAmt,
+        margin_amount: activeMargin,
+        scheme_code: offer?.scheme_code || "MICRO_FINANCE",
+        scheme_name: offer?.scheme_name || (lang === "en" ? "Micro Finance Scheme" : "सूक्ष्म वित्त योजना"),
+        effective_interest_rate: Number(((offer?.effective_interest_rate ?? 0.065) * 100).toFixed(2)),
+        monthly_emi: Number(monthly) || 3000,
+        daily_burden_inr: Number(daily) || 100,
+        daily_units_description: emi?.rural_metrics?.daily_analogy || "",
+        aadhaar_verified: aadhaarOk,
+        pan_verified: panOk,
+        passbook_verified: passbookOk,
+        caste_verified: casteOk,
+        income_verified: null,
+        competitor_count: 2,
+        census_score: 8.4,
+        allocated_branch_name: selectedBlock?.branchName || "State Bank of India — Patan",
+        allocated_branch_ifsc: selectedBlock?.ifsc || "SBIN0010836",
+        assigned_sakhi: selectedBlock?.sakhiName || "Sudha Verma (BC-PATAN-104)",
+      };
+
+      let dRes = await fetch("http://localhost:8000/api/v1/dossiers/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dossierReq),
+      }).catch(() => null);
+
+      if (!dRes || !dRes.ok) {
+        dRes = await fetch("http://localhost:8004/api/v1/dossiers/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dossierReq),
+        }).catch(() => null);
+      }
+
+      if (dRes && dRes.ok) {
+        const dData = await dRes.json();
+        if (dData?.arn) {
+          setLiveArn(dData.arn);
+          return dData.arn;
+        }
+      }
+    } catch (err) {
+      console.warn("Dossier sync skipped, using offline ARN:", err);
+    }
+
+    const fallbackArn = buildFallbackArn(distCode, cleanName, flags);
+    setLiveArn((prev) => prev || fallbackArn);
+    return fallbackArn;
+  };
+
+  const handleOpenBankSlip = () => {
+    setPrintModalOpen(true);
+    if (!liveArn) {
+      const distCode = selectedBlock?.code ? `CG${selectedBlock.code}` : "CG382";
+      const aadhaarOk = uploadedDocs.AADHAAR?.status === "verified";
+      const panOk = uploadedDocs.PAN?.status === "verified";
+      const passbookOk = uploadedDocs.BANK_PASSBOOK?.status === "verified";
+      const casteOk = isScSt ? uploadedDocs.CASTE_CERTIFICATE?.status === "verified" : null;
+      const flags = `${aadhaarOk ? "A" : "0"}${panOk ? "P" : "0"}${passbookOk ? "B" : "0"}${casteOk === null ? "X" : casteOk ? "C" : "0"}X`;
+      setLiveArn(buildFallbackArn(distCode, fullName || "Applicant", flags));
+      syncDossierForScheme();
     }
   };
 
@@ -807,6 +912,14 @@ export default function SchemeMatcherPage() {
     const personaAadhaar = data?.user?.mock_aadhaar || "2341-8901-5678";
     setFullName(personaName);
 
+    const syncedCodes = new Set(Array.isArray(data?.selected_doctypes) ? data.selected_doctypes : []);
+    if (data?.verified_documents?.aadhaar) syncedCodes.add("ADHAR");
+    if (data?.verified_documents?.pan) syncedCodes.add("PANCR");
+    if (data?.verified_documents?.caste_certificate) syncedCodes.add("CASTC");
+    if (data?.verified_documents?.income_certificate) syncedCodes.add("INCER");
+    if (data?.verified_documents?.udyam) syncedCodes.add("UDYAM");
+    setVerifiedDigiCodes(Array.from(syncedCodes));
+
     if (data?.verified_documents) {
       setUploadedDocs((prev) => ({
         ...prev,
@@ -835,10 +948,12 @@ export default function SchemeMatcherPage() {
     }
   };
 
-  // Current selected offer details
-  const activeOffer = offers[selectedOfferIndex] || {
-    scheme_code: isMicroFinanceTier ? "MICRO_FINANCE" : "STAND_UP_INDIA_WOMEN",
-    scheme_name: isMicroFinanceTier ? t.tierMicro : "Stand-Up India Scheme",
+  // Localized offers & active offer details (reacts immediately to language switches)
+  const localizedOffers = offers.map((o) => localizeSchemeOffer(o, lang));
+  const fallbackOfferCode = isMicroFinanceTier ? "MICRO_FINANCE" : "STAND_UP_INDIA_WOMEN";
+  const activeOffer = localizedOffers[selectedOfferIndex] || {
+    scheme_code: fallbackOfferCode,
+    scheme_name: getLocalizedSchemeName(fallbackOfferCode, isMicroFinanceTier ? t.tierMicro : "Stand-Up India Scheme", lang),
     effective_interest_rate: isMicroFinanceTier ? 0.065 : (isWomen ? 0.07 : 0.08),
     tenure_years: isMicroFinanceTier ? 3 : 7,
     moratorium_months: isMicroFinanceTier ? 3 : 6,
@@ -856,14 +971,15 @@ export default function SchemeMatcherPage() {
       margin,
       projectCost: activeOffer.project_cost || totalProjectCost,
       loanAmount: activeOffer.loan_amount || maxLoanAmount,
-      recommended: offers.length > 0 ? activeOffer : null,
-      others: offers.filter((_, idx) => idx !== selectedOfferIndex),
+      recommended: localizedOffers.length > 0 ? activeOffer : null,
+      others: localizedOffers.filter((_, idx) => idx !== selectedOfferIndex),
       isWomen: (activeOffer.rebates_applied || []).some((r) => String(r).includes("women")),
       emi: emiSchedule,
     });
 
   return (
-    <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+    <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen print:min-h-0 print:bg-white selection:bg-primary-fixed selection:text-on-primary-fixed">
+      <div className={printModalOpen ? "print:hidden" : ""}>
       {/* Top Header */}
       <Navbar activePage="scheme-matcher" lang={lang} setLang={handleLanguageChange} />
 
@@ -874,12 +990,7 @@ export default function SchemeMatcherPage() {
           <section className="w-full bg-surface-container-high py-space-sm border-b border-outline-variant">
             <div className="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex flex-wrap items-center justify-between gap-space-md">
               <div className="flex items-center gap-space-md">
-                <div className="flex items-center gap-space-xs">
-                  <span className="material-symbols-outlined text-primary text-[18px]">verified_user</span>
-                  <span className="font-label-ledger text-label-ledger uppercase tracking-wider text-on-surface">{t.folio}</span>
-                </div>
-                <span className="hidden sm:inline text-outline-variant font-label-ledger text-label-ledger">|</span>
-                <div className="hidden sm:flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+                <div className="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
                   <span>Sahay-AI Engine:</span>
                   <span className="font-tabular-record text-tabular-record font-semibold text-tertiary">{t.ruleCompliant}</span>
                 </div>
@@ -974,7 +1085,7 @@ export default function SchemeMatcherPage() {
                         block: "one of exactly: patan, dhamdha, durg_rural, arang — whichever village or block the person mentions; null if none is clearly mentioned",
                         margin: "the amount of money in rupees the person has available to invest as their own capital/margin, as a plain number (e.g. 50000); null if not mentioned",
                         annual_income: "the annual gross family income in rupees, as a plain number (e.g. 200000 for 2 lakh); null if not mentioned",
-                        trade_category: "one of: tailor (sewing, boutique, garments, cloth stitching), dairy (milk, cattle, livestock), retail (kirana, grocery, shop), carpentry (woodwork), food (hotel, snacks, eatery), service (repair, salon, csc), handicrafts (pottery, crafts) — closest match to the business/shop they want to start; null if not mentioned",
+                        trade_category: "one of: tailor, dairy, retail, vegetable_vendor, beauty_parlour, electronics_repair, carpentry, food_processing — closest match to the business/shop they want to start; null if not mentioned",
                         is_women: "true if the speaker identifies as a woman/female, false if a man/male, null if unclear",
                         is_sc_st: "true if the speaker says they belong to SC or ST category, false if general/OBC, null if not mentioned",
                         is_greenfield: "true if starting a new business/shop/venture, false if expanding existing, null if unclear",
@@ -995,7 +1106,7 @@ export default function SchemeMatcherPage() {
                         if (inc > 0) setAnnualIncome(inc);
                         if (values.trade_category && typeof values.trade_category === "string") {
                           const tc = values.trade_category.toLowerCase();
-                          const VALID = ["tailor", "dairy", "retail", "carpentry", "food", "service", "handicrafts"];
+                          const VALID = ["tailor", "dairy", "retail", "vegetable_vendor", "beauty_parlour", "electronics_repair", "carpentry", "food_processing"];
                           if (VALID.includes(tc)) setTradeCategory(tc);
                         }
                         if (typeof values.is_women === "boolean") setIsWomen(values.is_women);
@@ -1467,7 +1578,7 @@ export default function SchemeMatcherPage() {
 
                     {/* Scheme List */}
                     <div className="flex flex-col gap-4">
-                      {offers.map((offer, idx) => {
+                      {localizedOffers.map((offer, idx) => {
                         const isSelected = selectedOfferIndex === idx;
                         return (
                           <div
@@ -1538,6 +1649,9 @@ export default function SchemeMatcherPage() {
                                 {t.moratorium} {offer.moratorium_months} {lang === "en" ? "Months" : "माह"}
                               </span>
                             </div>
+
+                            {/* Official Eligibility Criteria & Required Documents (Selected Scheme Only) */}
+                            <SchemeRequirementsBlock scheme={offer} isSelected={isSelected} lang={lang} />
 
                             {/* Selection Footer */}
                             <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs">
@@ -1746,215 +1860,69 @@ export default function SchemeMatcherPage() {
                         </div>
                       </div>
 
-                      {/* CARD 5: Statutory Document Readiness Checklist with Live OCR & DigiLocker */}
+                      {/* CARD 5: Dynamic Scheme-Specific Document Readiness Checklist */}
                       <div className="lg:col-span-6 bg-white rounded-2xl shadow-sm p-6 sm:p-8 flex flex-col justify-between gap-6 border border-slate-200">
-                        <div className="flex flex-col gap-6">
-                          {/* Header */}
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-[#fff4ed] text-[#d95c2e] flex items-center justify-center font-bold border border-[#fed7aa] flex-shrink-0">
-                                <span className="material-symbols-outlined text-[24px]">checklist</span>
-                              </div>
-                              <div>
-                                <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
-                                  {t.docReadinessHeading}
-                                </h3>
-                                <p className="text-xs sm:text-sm text-slate-500">{t.docReadinessSub}</p>
-                              </div>
-                            </div>
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200 self-start sm:self-auto">
-                              {uploadedDocs.BANK_PASSBOOK.status === "verified" ? "5 of 5 (100% Ready)" : digilockerSynced ? "4 of 5 (80%)" : "3 of 5 (60%)"}
-                            </span>
-                          </div>
+                        <div className="flex flex-col gap-5">
+                          <SchemeDocumentChecklist
+                            scheme={activeOffer}
+                            lang={lang}
+                            variant="card"
+                            title={t.docReadinessHeading}
+                            verifiedDigiCodes={verifiedDigiCodes}
+                            uploadedDocs={uploadedDocs}
+                            onSyncDigiLocker={handleDigiLockerConnect}
+                            onPassbookUpload={handleFileUpload}
+                            scanningDoc={scanningDoc}
+                            showProgressBar={true}
+                          />
 
-                          {/* Checklist Items */}
-                          <div className="flex flex-col gap-3.5">
-
-                            {/* 1. Aadhaar Card */}
-                            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex flex-col gap-2.5">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2.5">
-                                  <span className="material-symbols-outlined text-emerald-600 text-[22px]">check_circle</span>
-                                  <div>
-                                    <span className="text-sm font-bold text-slate-900 block">{t.docAadhaar}</span>
-                                    <span className="text-xs text-emerald-700 font-medium">{t.docAadhaarSub}</span>
-                                  </div>
+                          {/* Passbook OCR Extracted Summary & Raw Text Drawer (when scanned) */}
+                          {uploadedDocs.BANK_PASSBOOK?.status === "verified" && (
+                            <div className="flex flex-col gap-2 bg-emerald-50/40 p-3 rounded-xl border border-emerald-200 shadow-2xs">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-emerald-700 font-bold">✓ {lang === "en" ? "Passbook Name:" : "पासबुक नाम:"}</span>
+                                  <span className="font-bold text-slate-900">{uploadedDocs.BANK_PASSBOOK?.name || fullName}</span>
                                 </div>
-                                <span className="text-[11px] font-bold uppercase bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                  {t.verifiedBadge}
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 font-mono">
-                                <span>नाम: <strong className="text-slate-900">{uploadedDocs.AADHAAR.name}</strong></span>
-                                <span>UID: <strong className="text-[#d95c2e]">{uploadedDocs.AADHAAR.id}</strong></span>
-                              </div>
-                            </div>
-
-                            {/* 2. PAN Card */}
-                            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex flex-col gap-2.5">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2.5">
-                                  <span className="material-symbols-outlined text-emerald-600 text-[22px]">check_circle</span>
-                                  <div>
-                                    <span className="text-sm font-bold text-slate-900 block">{t.docPan}</span>
-                                    <span className="text-xs text-emerald-700 font-medium">{t.docPanSub}</span>
-                                  </div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-slate-500">{lang === "en" ? "Account:" : "खाता:"}</span>
+                                  <span className="font-mono text-slate-800 font-semibold">{uploadedDocs.BANK_PASSBOOK?.id || "A/c: 30982718291"}</span>
                                 </div>
-                                <span className="text-[11px] font-bold uppercase bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                  {t.verifiedBadge}
-                                </span>
                               </div>
-                              <div className="flex items-center justify-between text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 font-mono">
-                                <span>नाम: <strong className="text-slate-900">{uploadedDocs.PAN.name}</strong></span>
-                                <span>PAN: <strong className="text-[#d95c2e]">{uploadedDocs.PAN.id}</strong></span>
-                              </div>
-                            </div>
-
-                            {/* 3. Bank Passbook with LIVE OCR SCANNING & UPLOAD */}
-                            <div className={`p-4 rounded-xl border transition-all flex flex-col gap-2.5 ${
-                              uploadedDocs.BANK_PASSBOOK.status === "verified"
-                                ? "bg-emerald-50/40 border-emerald-300"
-                                : "bg-slate-50 border-slate-200/80"
-                            }`}>
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2.5">
-                                  <span className={`material-symbols-outlined text-[22px] ${
-                                    uploadedDocs.BANK_PASSBOOK.status === "verified" ? "text-emerald-600" : "text-[#d95c2e]"
-                                  }`}>
-                                    {uploadedDocs.BANK_PASSBOOK.status === "verified" ? "check_circle" : "pending"}
-                                  </span>
-                                  <div>
-                                    <span className="text-sm font-bold text-slate-900 block">{t.docPassbook}</span>
-                                    <span className="text-xs text-slate-500">
-                                      {uploadedDocs.BANK_PASSBOOK.status === "verified"
-                                        ? "स्थानीय ऑन-डिवाइस OCR द्वारा सत्यापित (6 Months Active)"
-                                        : t.docPassbookSub}
+                              <div className="flex items-center justify-between gap-2 pt-2 border-t border-emerald-200/60 text-xs">
+                                {uploadedDocs.BANK_PASSBOOK?.rawText && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowPassbookRawText(!showPassbookRawText)}
+                                    className="text-[#d95c2e] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <span className="material-symbols-outlined text-[15px]">
+                                      {showPassbookRawText ? "expand_less" : "expand_more"}
                                     </span>
-                                  </div>
-                                </div>
-
-                                {/* Upload Button Trigger */}
-                                <label className="text-xs font-bold uppercase bg-[#d95c2e] hover:bg-[#b84a20] text-white px-3.5 py-2 rounded-xl cursor-pointer transition-all flex items-center gap-1.5 shadow-xs flex-shrink-0">
-                                  <span className="material-symbols-outlined text-[16px]">photo_camera</span>
-                                  <span>{uploadedDocs.BANK_PASSBOOK.status === "verified" ? "पुनः स्कैन" : t.uploadBtn}</span>
-                                  <input
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={(e) => handleFileUpload(e, "BANK_PASSBOOK")}
-                                  />
-                                </label>
+                                    <span>{showPassbookRawText ? "OCR पाठ छुपाएं" : "OCR कच्चा पाठ देखें"}</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setManualDocType("BANK_PASSBOOK");
+                                    setManualNameInput(uploadedDocs.BANK_PASSBOOK?.name || fullName || "Sunita Sahu");
+                                    setManualIdInput(uploadedDocs.BANK_PASSBOOK?.id || `A/c: 30982718291 | IFSC: ${selectedBlock?.ifsc || "SBIN0010836"}`);
+                                    setManualFallbackModal(true);
+                                  }}
+                                  className="text-slate-700 font-bold hover:underline flex items-center gap-1 ml-auto cursor-pointer"
+                                >
+                                  <span className="material-symbols-outlined text-[15px]">edit</span>
+                                  <span>विवरण सुधारें (Edit)</span>
+                                </button>
                               </div>
-
-                              {/* Live Scanning Status Indicator */}
-                              {scanningDoc === "BANK_PASSBOOK" && (
-                                <div className="p-2.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs flex items-center gap-2 animate-pulse">
-                                  <span className="material-symbols-outlined animate-spin text-[16px] text-[#d95c2e]">refresh</span>
-                                  <span>ऑन-डिवाइस OCR स्कैन जारी है (Zero Cloud PII Processing)...</span>
-                                </div>
-                              )}
-
-                              {/* Extracted Details Pill */}
-                              {uploadedDocs.BANK_PASSBOOK.status === "verified" && (
-                                <div className="flex flex-col gap-2 bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-emerald-700 font-bold">✓ नाम:</span>
-                                      <span className="font-bold text-slate-900">{uploadedDocs.BANK_PASSBOOK.name || fullName}</span>
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-slate-500">खाता:</span>
-                                      <span className="font-mono text-slate-800 font-semibold">{uploadedDocs.BANK_PASSBOOK.id || "A/c: 30982718291"}</span>
-                                    </div>
-                                    <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase rounded-full">
-                                      100% MATCHED
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-                                    {uploadedDocs.BANK_PASSBOOK.rawText && (
-                                      <button
-                                        type="button"
-                                        onClick={() => setShowPassbookRawText(!showPassbookRawText)}
-                                        className="text-[#d95c2e] font-bold hover:underline flex items-center gap-1 cursor-pointer"
-                                      >
-                                        <span className="material-symbols-outlined text-[15px]">
-                                          {showPassbookRawText ? "expand_less" : "expand_more"}
-                                        </span>
-                                        <span>{showPassbookRawText ? "OCR पाठ छुपाएं" : "OCR कच्चा पाठ देखें"}</span>
-                                      </button>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setManualDocType("BANK_PASSBOOK");
-                                        setManualNameInput(uploadedDocs.BANK_PASSBOOK.name || fullName || "Sunita Sahu");
-                                        setManualIdInput(uploadedDocs.BANK_PASSBOOK.id || "A/c: 30982718291 | IFSC: SBIN0004021");
-                                        setManualFallbackModal(true);
-                                      }}
-                                      className="text-slate-700 font-bold hover:underline flex items-center gap-1 ml-auto cursor-pointer"
-                                    >
-                                      <span className="material-symbols-outlined text-[15px]">edit</span>
-                                      <span>विवरण सुधारें (Edit)</span>
-                                    </button>
-                                  </div>
-
-                                  {/* Collapsible Raw Text Drawer */}
-                                  {showPassbookRawText && uploadedDocs.BANK_PASSBOOK.rawText && (
-                                    <div className="mt-1 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-800 whitespace-pre-wrap max-h-36 overflow-y-auto">
-                                      <div className="font-bold text-slate-600 mb-1 flex items-center gap-1">
-                                        <span className="material-symbols-outlined text-[14px] text-emerald-600">document_scanner</span>
-                                        <span>ऑन-डिवाइस OCR टेक्स्ट:</span>
-                                      </div>
-                                      {uploadedDocs.BANK_PASSBOOK.rawText}
-                                    </div>
-                                  )}
+                              {showPassbookRawText && uploadedDocs.BANK_PASSBOOK?.rawText && (
+                                <div className="mt-1 p-2.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 whitespace-pre-wrap max-h-36 overflow-y-auto">
+                                  {uploadedDocs.BANK_PASSBOOK.rawText}
                                 </div>
                               )}
                             </div>
-
-                            {/* 4. DPR Business Plan */}
-                            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                              <div className="flex items-center gap-2.5">
-                                <span className="material-symbols-outlined text-[#d95c2e] text-[22px]">pending</span>
-                                <div>
-                                  <span className="text-sm font-bold text-slate-900 block">{t.docDpr}</span>
-                                  <span className="text-xs text-slate-500">{t.docDprSub}</span>
-                                </div>
-                              </div>
-                              <a href="/business-advisor" className="text-xs font-bold text-[#d95c2e] hover:underline px-3 py-1.5 rounded-lg bg-[#fff4ed] border border-[#fed7aa]">
-                                {t.generateBtn} ↗
-                              </a>
-                            </div>
-
-                            {/* 5. Greenfield Unit */}
-                            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex flex-col gap-2.5">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2.5">
-                                  <span className="material-symbols-outlined text-emerald-600 text-[22px]">check_circle</span>
-                                  <div>
-                                    <span className="text-sm font-bold text-slate-900 block">{t.docGreenfield}</span>
-                                    <span className="text-xs text-emerald-700 font-medium">{t.docGreenfieldSub}</span>
-                                  </div>
-                                </div>
-                                <span className="text-[11px] font-bold uppercase bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                  {t.verifiedBadge}
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 font-mono">
-                                <span>घोषणा प्रकार: <strong className="text-slate-900">नवीन इकाई (Greenfield)</strong></span>
-                                <span>सत्यापन: <strong className="text-emerald-700">ग्राम पंचायत {selectedBlock.name}</strong></span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden mt-2 p-0.5 border border-slate-200">
-                          <div
-                            className="bg-emerald-500 h-2 rounded-full transition-all duration-500"
-                            style={{ width: uploadedDocs.BANK_PASSBOOK.status === "verified" ? "100%" : digilockerSynced ? "80%" : "60%" }}
-                          ></div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -2009,7 +1977,7 @@ export default function SchemeMatcherPage() {
                             type="text"
                             value={manualIdInput}
                             onChange={(e) => setManualIdInput(e.target.value)}
-                            placeholder="A/c: 30982718291 | IFSC: SBIN0004021"
+                            placeholder="A/c: 30982718291 | IFSC: SBIN0010836"
                             className="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d95c2e]/20 focus:border-[#d95c2e]"
                           />
                         </div>
@@ -2032,7 +2000,7 @@ export default function SchemeMatcherPage() {
                         <button
                           onClick={() => {
                             const confirmedName = manualNameInput || uploadedDocs[manualDocType]?.name || fullName || "Sunita Sahu";
-                            const confirmedId = manualIdInput || uploadedDocs[manualDocType]?.id || "A/c: 30982718291 | IFSC: SBIN0004021";
+                            const confirmedId = manualIdInput || uploadedDocs[manualDocType]?.id || "A/c: 30982718291 | IFSC: SBIN0010836";
                             setUploadedDocs(prev => ({
                               ...prev,
                               [manualDocType]: {
@@ -2076,7 +2044,7 @@ export default function SchemeMatcherPage() {
                             margin: Number(margin),
                             isScSt,
                             isWomen,
-                            offers,
+                            offers: localizedOffers,
                             emiSchedule,
                             lang
                           }));
@@ -2089,101 +2057,193 @@ export default function SchemeMatcherPage() {
                     </a>
 
                     <button
-                      onClick={() => setPrintModalOpen(true)}
+                      type="button"
+                      onClick={handleOpenBankSlip}
                       className="flex-1 md:flex-none px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 border border-slate-200 cursor-pointer shadow-2xs"
                     >
-                      <span className="material-symbols-outlined text-[18px]">print</span>
+                      <span className="material-symbols-outlined text-[18px]">receipt_long</span>
                       <span>{t.printSlipBtn}</span>
                     </button>
-
-                    <a
-                      href="/companion"
-                      onClick={() => {
-                        try {
-                          const selectedOffer = offers[selectedOfferIndex] || offers[0];
-                          if (selectedOffer) {
-                            const monthly = emiSchedule?.quarterly_emi
-                              ? Math.round(emiSchedule.quarterly_emi / 3)
-                              : Math.round(selectedOffer.loan_amount / ((selectedOffer.tenure_years || 5) * 12));
-                            sessionStorage.setItem("sahay-chosen-loan", JSON.stringify({
-                              schemeName: selectedOffer.scheme_name,
-                              schemeCode: selectedOffer.scheme_code,
-                              loanAmount: selectedOffer.loan_amount,
-                              monthlyEmi: monthly,
-                              tradeCategory: tradeCategory || "tailor",
-                              applicantName: fullName || "Sunita Sahu",
-                              location: selectedBlock.name,
-                              branchName: selectedBlock.branchName
-                            }));
-                          }
-                        } catch (e) { console.error(e); }
-                      }}
-                      className="flex-1 md:flex-none px-6 py-2.5 bg-[#d95c2e] hover:bg-[#b84a20] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
-                    >
-                      <span>{t.companionBtn}</span>
-                      <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                    </a>
                   </div>
                 </div>
+
+                {/* Verified Government Sources, AIKosh & Make in India Attribution */}
+                <DataSourcesCard
+                  lang={lang}
+                  page="scheme-matcher"
+                  selectedBlock={selectedBlock}
+                  defaultExpanded={false}
+                />
               </div>
             )}
           </div>
         </div>
       </main>
+      </div>
 
-      {/* Printable Bank Manager Slip Modal */}
-      {printModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-2xl shadow-2xl flex flex-col gap-6 border border-slate-200 animate-fadeIn">
-            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#d95c2e]">{t.modalGovt}</span>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900">{t.modalHeading}</h3>
-              </div>
-              <button onClick={() => setPrintModalOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
+      {/* Printable Bank Manager Slip Modal — QR & ARN revealed ONLY here */}
+      {printModalOpen && (() => {
+        const displayArn = liveArn || buildFallbackArn(
+          selectedBlock?.code ? `CG${selectedBlock.code}` : "CG382",
+          fullName || "Applicant",
+          `${uploadedDocs.AADHAAR?.status === "verified" ? "A" : "0"}${uploadedDocs.PAN?.status === "verified" ? "P" : "0"}${uploadedDocs.BANK_PASSBOOK?.status === "verified" ? "B" : "0"}${isScSt ? (uploadedDocs.CASTE_CERTIFICATE?.status === "verified" ? "C" : "0") : "X"}X`
+        );
+        const portalOrigin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+        const verifyUrl = `${portalOrigin}/banker?arn=${displayArn}`;
+        const slipLoanAmount = activeOffer.loan_amount || maxLoanAmount || 180000;
+        const slipMargin = Number(margin) || Math.round(slipLoanAmount / 9);
+        const slipProjectCost = activeOffer.project_cost || (slipLoanAmount + slipMargin);
+        const slipMonthlyEmi = emiSchedule?.rural_metrics?.monthly_emi
+          || (emiSchedule?.quarterly_emi ? Math.round(emiSchedule.quarterly_emi / 3) : Math.round(slipLoanAmount / ((activeOffer.tenure_years || 3) * 12)));
 
-            <div className="p-5 bg-slate-50 rounded-xl flex flex-col gap-3 font-mono text-xs sm:text-sm border border-slate-200">
-              <div className="flex justify-between py-1.5 border-b border-slate-200">
-                <span className="text-slate-600">Applicant Name:</span> <strong className="text-slate-900">{fullName || "Sunita Sahu"} ({selectedBlock.name})</strong>
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible">
+            <div
+              id="printable-bank-slip"
+              className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-2xl shadow-2xl flex flex-col gap-5 border border-slate-200 animate-fadeIn my-auto print:max-w-none print:w-full print:p-5 print:shadow-none print:rounded-none print:border print:border-slate-300 print:gap-4"
+            >
+              {/* Slip Header */}
+              <div className="flex justify-between items-start pb-3 border-b border-slate-200">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#d95c2e] block">{t.modalGovt}</span>
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">{t.modalHeading}</h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {lang === "en" ? "Generated:" : "दिनांक:"}{" "}
+                    {new Date().toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPrintModalOpen(false)}
+                  className="print:hidden text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                  aria-label="Close slip"
+                >
+                  <span className="material-symbols-outlined">close</span>
+                </button>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200">
-                <span className="text-slate-600">Proposed Enterprise:</span> <strong className="text-slate-900">{t.trades[tradeCategory]?.title || tradeCategory}</strong>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200">
-                <span className="text-slate-600">Servicing Bank Branch:</span> <strong className="text-slate-900">{selectedBlock.branchName} ({selectedBlock.ifsc})</strong>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200">
-                <span className="text-slate-600">Recommended Scheme:</span> <strong className="text-[#d95c2e]">{activeOffer.scheme_name}</strong>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200">
-                <span className="text-slate-600">Sanctioned Loan (90%):</span> <strong className="text-emerald-800">{formatINR(maxLoanAmount)}</strong>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200">
-                <span className="text-slate-600">Beneficiary Margin (10%):</span> <strong className="text-slate-900">{formatINR(margin)}</strong>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <span className="text-slate-600">Effective APR:</span> <strong className="text-slate-900">{(activeOffer.effective_interest_rate * 100).toFixed(2)}% {isWomen ? "(1.00% Women Subvention)" : ""}</strong>
-              </div>
-            </div>
 
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                onClick={() => {
-                  setPrintModalOpen(false);
-                  window.print();
-                }}
-                className="px-6 py-2.5 bg-[#d95c2e] hover:bg-[#b84a20] text-white font-bold rounded-xl flex items-center gap-2 shadow-md cursor-pointer transition-all text-sm"
-              >
-                <span className="material-symbols-outlined text-[18px]">print</span>
-                <span>{t.printConfirmBtn}</span>
-              </button>
+              {/* ARN & Scannable QR Code Strip (Shown ONLY inside Bank Slip) */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 print:bg-white">
+                <div className="flex-shrink-0 bg-white p-1.5 rounded-lg border border-slate-200">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(verifyUrl)}`}
+                    alt="Banker Verification QR"
+                    className="w-20 h-20 object-contain"
+                  />
+                </div>
+                <div className="flex-grow space-y-1.5 text-center sm:text-left">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <span className="font-mono text-sm font-black text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-300">
+                      ARN: {displayArn}
+                    </span>
+                    <a
+                      href={`/banker?arn=${displayArn}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="print:hidden text-xs font-semibold text-[#d95c2e] hover:text-[#b84518] flex items-center gap-1 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-xs">open_in_new</span>
+                      {lang === "en" ? "Verify in Banker Portal" : "बैंक पोर्टल में खोलें"}
+                    </a>
+                  </div>
+                  <p className="text-[11px] text-slate-600">
+                    {lang === "en"
+                      ? "Bank officer can scan this QR code or enter the ARN in the Banker Portal to verify applicant details."
+                      : "बैंक अधिकारी इस QR कोड को स्कैन करके अथवा बैंक पोर्टल पर इस ARN द्वारा आवेदन का तत्काल सत्यापन कर सकते हैं।"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Essential Appraisal Details Grid */}
+              <div className="p-4 bg-slate-50 rounded-xl flex flex-col gap-2 text-xs sm:text-sm border border-slate-200 print:bg-white">
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Applicant Name:" : "आवेदक का नाम:"}</span>
+                  <strong className="text-slate-900 text-right">{(fullName || "").trim() || (lang === "en" ? "Applicant" : "आवेदक")} ({selectedBlock.name})</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Proposed Enterprise:" : "प्रस्तावित व्यवसाय:"}</span>
+                  <strong className="text-slate-900 text-right">{t.trades[tradeCategory]?.title || tradeCategory || (lang === "en" ? "Micro Enterprise" : "सूक्ष्म उद्यम")}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Servicing Bank Branch:" : "आवंटित बैंक शाखा:"}</span>
+                  <strong className="text-slate-900 text-right">{selectedBlock.branchName} ({selectedBlock.ifsc})</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Recommended Scheme:" : "अनुशंसित योजना:"}</span>
+                  <strong className="text-[#d95c2e] text-right">{activeOffer.scheme_name}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Total Project Cost:" : "कुल परियोजना लागत:"}</span>
+                  <strong className="text-slate-900 text-right">{formatINR(slipProjectCost)}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Beneficiary Margin (10%):" : "स्व-अंशदान / मार्जिन (10%):"}</span>
+                  <strong className="text-slate-900 text-right">{formatINR(slipMargin)}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Recommended Loan (90%):" : "प्रस्तावित बैंक ऋण (90%):"}</span>
+                  <strong className="text-emerald-800 text-right">{formatINR(slipLoanAmount)}</strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1 border-b border-slate-200">
+                  <span className="text-slate-600">{lang === "en" ? "Interest Rate / Tenure:" : "ब्याज दर / अवधि:"}</span>
+                  <strong className="text-slate-900 text-right">
+                    {(activeOffer.effective_interest_rate * 100).toFixed(2)}% p.a. • {activeOffer.tenure_years || 3} {lang === "en" ? "Yrs" : "वर्ष"} ({activeOffer.moratorium_months || 3}m {lang === "en" ? "Grace" : "अधिस्थगन"})
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-4 py-1">
+                  <span className="text-slate-600">{lang === "en" ? "Estimated Monthly EMI:" : "अनुमानित मासिक किश्त:"}</span>
+                  <strong className="text-slate-900 text-right">{formatINR(slipMonthlyEmi)} / {lang === "en" ? "mo" : "माह"}</strong>
+                </div>
+              </div>
+
+              {/* Selected Scheme Document Checklist (DigiLocker vs Bank Verification Needed) */}
+              <SchemeDocumentChecklist
+                scheme={activeOffer}
+                lang={lang}
+                variant="slip"
+                verifiedDigiCodes={verifiedDigiCodes}
+                uploadedDocs={uploadedDocs}
+                onSyncDigiLocker={handleDigiLockerConnect}
+              />
+
+              {/* Signatures */}
+              <div className="grid grid-cols-2 gap-6 pt-2 text-[11px] text-slate-600">
+                <div>
+                  <span className="font-semibold uppercase block mb-6">
+                    {lang === "en" ? "Applicant Signature / Thumb:" : "आवेदक हस्ताक्षर / अंगूठा:"}
+                  </span>
+                  <div className="border-b border-slate-400"></div>
+                </div>
+                <div>
+                  <span className="font-semibold uppercase block mb-6">
+                    {lang === "en" ? "Bank Manager Signature & Stamp:" : "बैंक प्रबंधक हस्ताक्षर व मुहर:"}
+                  </span>
+                  <div className="border-b border-slate-400"></div>
+                </div>
+              </div>
+
+              {/* Action Buttons (Hidden when printing) */}
+              <div className="print:hidden flex justify-end gap-3 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setPrintModalOpen(false)}
+                  className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl cursor-pointer transition-colors text-sm"
+                >
+                  {lang === "en" ? "Close" : "बंद करें"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-6 py-2.5 bg-[#d95c2e] hover:bg-[#b84a20] text-white font-bold rounded-xl flex items-center gap-2 shadow-md cursor-pointer transition-all text-sm"
+                >
+                  <span className="material-symbols-outlined text-[18px]">print</span>
+                  <span>{t.printConfirmBtn}</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Mock DigiLocker / MeriPehchaan Sandbox Modal */}
       <MockDigiLockerModal
